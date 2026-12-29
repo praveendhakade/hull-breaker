@@ -7,13 +7,6 @@ import { damagePlayer } from './player';
 import { deactivateBullet } from './pools';
 import type { GameState } from './state';
 
-export function resolveCombat(state: GameState): void {
-  'worklet';
-  resolvePlayerBullets(state);
-  if (state.status !== GAME_STATUS_RUNNING) return;
-  resolveEnemyBullets(state);
-}
-
 function resolvePlayerBullets(state: GameState): void {
   'worklet';
   const pool = state.playerBullets;
@@ -41,4 +34,11 @@ function resolveEnemyBullets(state: GameState): void {
     damagePlayer(state);
     return;
   }
+}
+
+export function resolveCombat(state: GameState): void {
+  'worklet';
+  resolvePlayerBullets(state);
+  if (state.status !== GAME_STATUS_RUNNING) return;
+  resolveEnemyBullets(state);
 }

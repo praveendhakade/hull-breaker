@@ -8,6 +8,16 @@ import { GAME_STATUS_LOST, GAME_STATUS_RUNNING } from './gameStatus';
 import { setBulletVelocity, spawnBullet } from './pools';
 import type { GameState } from './state';
 
+function spawnPlayerBullet(state: GameState): void {
+  'worklet';
+  const slot = spawnBullet(
+    state.playerBullets,
+    state.playerX,
+    state.playerY - PLAYER_BULLET_SPAWN_OFFSET,
+  );
+  setBulletVelocity(state.playerBullets, slot, 0, -PLAYER_BULLET_SPEED);
+}
+
 export function updatePlayer(state: GameState, stepMs: number): void {
   'worklet';
   if (state.playerInvulnerableMs > 0) {
@@ -29,14 +39,4 @@ export function damagePlayer(state: GameState): void {
     state.status = GAME_STATUS_LOST;
     state.resultVersion += 1;
   }
-}
-
-function spawnPlayerBullet(state: GameState): void {
-  'worklet';
-  const slot = spawnBullet(
-    state.playerBullets,
-    state.playerX,
-    state.playerY - PLAYER_BULLET_SPAWN_OFFSET,
-  );
-  setBulletVelocity(state.playerBullets, slot, 0, -PLAYER_BULLET_SPEED);
 }

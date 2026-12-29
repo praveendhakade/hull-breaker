@@ -13,6 +13,34 @@ export function getBossPhaseIndex(hpRatio: number, phases: readonly BossPhase[])
   return 0;
 }
 
+function fireCurrentAttack(state: GameState): number {
+  'worklet';
+  const definition = state.bossDefinition;
+  const boss = state.boss;
+  const phase = definition.phases[boss.phaseIndex];
+  if (!phase || phase.attacks.length === 0) return definition.telegraphMs;
+  const attack = phase.attacks[boss.attackIndex % phase.attacks.length];
+  if (!attack) return definition.telegraphMs;
+  switch (attack.pattern) {
+    case 'ring':
+      fireRing(state, attack.params);
+      break;
+    case 'spiral':
+      fireSpiral(state, attack.params);
+      break;
+    case 'aimedBurst':
+      fireAimedBurst(state, attack.params);
+      break;
+    case 'sweepStream':
+      fireSweepStream(state, attack.params);
+      break;
+    case 'wallGap':
+      fireWallWithGap(state, attack.params);
+      break;
+  }
+  return attack.params.intervalMs;
+}
+
 export function updateBoss(state: GameState, stepMs: number): void {
   'worklet';
   const boss = state.boss;
@@ -53,32 +81,4 @@ export function damageBoss(state: GameState, amount: number): void {
   boss.cooldownMs = 0;
   boss.patternAngle = 0;
   clearActiveBullets(state.enemyBullets);
-}
-
-function fireCurrentAttack(state: GameState): number {
-  'worklet';
-  const definition = state.bossDefinition;
-  const boss = state.boss;
-  const phase = definition.phases[boss.phaseIndex];
-  if (!phase || phase.attacks.length === 0) return definition.telegraphMs;
-  const attack = phase.attacks[boss.attackIndex % phase.attacks.length];
-  if (!attack) return definition.telegraphMs;
-  switch (attack.pattern) {
-    case 'ring':
-      fireRing(state, attack.params);
-      break;
-    case 'spiral':
-      fireSpiral(state, attack.params);
-      break;
-    case 'aimedBurst':
-      fireAimedBurst(state, attack.params);
-      break;
-    case 'sweepStream':
-      fireSweepStream(state, attack.params);
-      break;
-    case 'wallGap':
-      fireWallWithGap(state, attack.params);
-      break;
-  }
-  return attack.params.intervalMs;
 }

@@ -12,6 +12,12 @@ const BODY_RADIUS = 9;
 const WING_RADIUS = 4;
 const BLINK_MIN_OPACITY = 0.25;
 
+function getShipOpacity(invulnerableMs: number, runTimeMs: number): number {
+  'worklet';
+  if (invulnerableMs <= 0) return 1;
+  return Math.floor(runTimeMs / PLAYER_BLINK_INTERVAL_MS) % 2 === 0 ? 1 : BLINK_MIN_OPACITY;
+}
+
 export function PlayerShip({ state }: { state: SharedValue<GameState> }) {
   const centerX = useDerivedValue(() => state.value.playerX);
   const centerY = useDerivedValue(() => state.value.playerY);
@@ -31,10 +37,4 @@ export function PlayerShip({ state }: { state: SharedValue<GameState> }) {
       <Circle cx={wingRightX} cy={wingY} r={WING_RADIUS} color={COLORS.player} />
     </Group>
   );
-}
-
-function getShipOpacity(invulnerableMs: number, runTimeMs: number): number {
-  'worklet';
-  if (invulnerableMs <= 0) return 1;
-  return Math.floor(runTimeMs / PLAYER_BLINK_INTERVAL_MS) % 2 === 0 ? 1 : BLINK_MIN_OPACITY;
 }

@@ -13,6 +13,5 @@ export function usePlayerHitHaptic(state: SharedValue<GameState>): void {
     (current, previous) => {
       if (previous !== null && current > previous) runOnJS(triggerHaptic)();
     },
-    [triggerHaptic],
   );
 }

@@ -58,7 +58,6 @@ export function useGameSimulation(onRunEnd: (status: GameStatus) => void) {
         runOnJS(handleRunEnd)(state.value.status);
       }
     },
-    [handleRunEnd],
   );
 
   usePlayerHitHaptic(state);

@@ -6,21 +6,6 @@ import { GAME_STATUS_RUNNING } from './gameStatus';
 import { updatePlayer } from './player';
 import type { GameState } from './state';
 
-export function advanceFixedStep(state: GameState): GameState {
-  'worklet';
-  if (state.status !== GAME_STATUS_RUNNING) return state;
-  const frameMs = Math.min(state.frameDeltaMs, MAX_FRAME_GAP_MS);
-  state.accumulatorMs += frameMs;
-  const stepSeconds = FIXED_STEP_MS / 1000;
-  while (state.accumulatorMs >= FIXED_STEP_MS) {
-    state.accumulatorMs -= FIXED_STEP_MS;
-    stepGame(state, stepSeconds);
-    if (state.status !== GAME_STATUS_RUNNING) break;
-  }
-  updateFps(state);
-  return state;
-}
-
 function stepGame(state: GameState, stepSeconds: number): void {
   'worklet';
   state.runTimeMs += FIXED_STEP_MS;
@@ -44,4 +29,19 @@ function updateFps(state: GameState): void {
   state.framesForFps = 0;
   state.elapsedForFpsMs = 0;
   state.statsVersion += 1;
+}
+
+export function advanceFixedStep(state: GameState): GameState {
+  'worklet';
+  if (state.status !== GAME_STATUS_RUNNING) return state;
+  const frameMs = Math.min(state.frameDeltaMs, MAX_FRAME_GAP_MS);
+  state.accumulatorMs += frameMs;
+  const stepSeconds = FIXED_STEP_MS / 1000;
+  while (state.accumulatorMs >= FIXED_STEP_MS) {
+    state.accumulatorMs -= FIXED_STEP_MS;
+    stepGame(state, stepSeconds);
+    if (state.status !== GAME_STATUS_RUNNING) break;
+  }
+  updateFps(state);
+  return state;
 }
