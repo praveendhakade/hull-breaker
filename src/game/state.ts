@@ -1,6 +1,5 @@
-import { createBossRuntime } from './bossRuntime';
-import type { BossRuntime } from './bossRuntime';
-import { TEST_BOSS } from './bosses';
+import { armBeamWarnings, createBeamRuntime, type BeamRuntime } from './bossBeams';
+import { createBossRuntime, type BossRuntime } from './bossRuntime';
 import type { BossDefinition } from './bosses';
 import type { Circle } from './collision';
 import { GAME_STATUS_RUNNING, type GameStatus } from './gameStatus';
@@ -27,6 +26,7 @@ export interface GameState {
   playerCircle: Circle;
   bossDefinition: BossDefinition;
   boss: BossRuntime;
+  beams: BeamRuntime;
   bossCircle: Circle;
   playerBullets: ReturnType<typeof createBulletPool>;
   enemyBullets: ReturnType<typeof createBulletPool>;
@@ -41,6 +41,11 @@ export interface GameState {
 
 export function createGameState(bossDefinition: BossDefinition): GameState {
   const boss = createBossRuntime(bossDefinition);
+  const beams = createBeamRuntime();
+  const firstAttack = bossDefinition.phases[0]?.attacks[0];
+  if (firstAttack?.pattern === 'beamVolley') {
+    armBeamWarnings(beams, firstAttack.params.count);
+  }
   return {
     status: GAME_STATUS_RUNNING,
     resultVersion: 0,
@@ -54,6 +59,7 @@ export function createGameState(bossDefinition: BossDefinition): GameState {
     playerCircle: { x: PLAYER_START_X, y: PLAYER_START_Y, radius: PLAYER_HIT_RADIUS },
     bossDefinition,
     boss,
+    beams,
     bossCircle: { x: boss.x, y: boss.y, radius: BOSS_RADIUS },
     playerBullets: createBulletPool(MAX_PLAYER_BULLETS),
     enemyBullets: createBulletPool(MAX_ENEMY_BULLETS),
@@ -65,8 +71,4 @@ export function createGameState(bossDefinition: BossDefinition): GameState {
     fps: 0,
     statsVersion: 0,
   };
-}
-
-export function createInitialState(): GameState {
-  return createGameState(TEST_BOSS);
 }

@@ -8,13 +8,17 @@ import {
 } from 'react-native-reanimated';
 import { MAX_FRAME_GAP_MS } from '../config/gameConfig';
 import { PLAYER_START_X, PLAYER_START_Y } from '../config/playerConfig';
+import type { BossDefinition } from '../game/bosses';
 import { advanceFixedStep } from '../game/loop';
 import { GAME_STATUS_RUNNING, type GameStatus } from '../game/gameStatus';
-import { createInitialState, type GameState } from '../game/state';
+import { createGameState, type GameState } from '../game/state';
 import { usePlayerHitHaptic } from './usePlayerHitHaptic';
 
-export function useGameSimulation(onRunEnd: (status: GameStatus) => void) {
-  const state = useSharedValue<GameState>(createInitialState);
+export function useGameSimulation(
+  bossDefinition: BossDefinition,
+  onRunEnd: (status: GameStatus) => void,
+) {
+  const state = useSharedValue<GameState>(() => createGameState(bossDefinition));
   const targetPlayerX = useSharedValue(PLAYER_START_X);
   const targetPlayerY = useSharedValue(PLAYER_START_Y);
   const displayedFps = useSharedValue(0);

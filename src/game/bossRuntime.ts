@@ -12,6 +12,11 @@ export interface BossRuntime {
   cooldownMs: number;
   attackIndex: number;
   patternAngle: number;
+  volleysRemaining: number;
+  volleyTimerMs: number;
+  pauseRemainingMs: number;
+  flashRemainingMs: number;
+  moveClockMs: number;
 }
 
 export function createBossRuntime(definition: BossDefinition): BossRuntime {
@@ -26,5 +31,10 @@ export function createBossRuntime(definition: BossDefinition): BossRuntime {
     cooldownMs: 0,
     attackIndex: 0,
     patternAngle: 0,
+    volleysRemaining: 0,
+    volleyTimerMs: 0,
+    pauseRemainingMs: 0,
+    flashRemainingMs: 0,
+    moveClockMs: 0,
   };
 }

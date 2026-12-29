@@ -1,32 +1,35 @@
 import { useCallback, useState } from 'react';
-import { useWindowDimensions } from 'react-native';
-import type { NativeSyntheticEvent, NativeTouchEvent } from 'react-native';
-import { GAME_STATUS_RUNNING, type GameStatus } from './src/game/gameStatus';
-import { GameScreen } from './src/screens/GameScreen';
-import { movePlayerToTouch } from './src/screens/movePlayerToTouch';
-import { useGameSimulation } from './src/screens/useGameSimulation';
+import { BOSS_ROSTER, DEFAULT_BOSS, getBossById } from './src/game/bosses';
+import { DebugBossMenu } from './src/screens/DebugBossMenu';
+import { GameSession } from './src/screens/GameSession';
+
+interface SessionSelection {
+  bossId: string;
+  runId: number;
+}
 
 export default function App() {
-  const { width, height } = useWindowDimensions();
-  const [outcome, setOutcome] = useState<GameStatus>(GAME_STATUS_RUNNING);
-  const handleRunEnd = useCallback((status: GameStatus) => setOutcome(status), []);
-  const { state, targetPlayerX, targetPlayerY, displayedFps, displayedBulletCount } =
-    useGameSimulation(handleRunEnd);
-  const onPlayerTouch = useCallback(
-    (event: NativeSyntheticEvent<NativeTouchEvent>) =>
-      movePlayerToTouch(event, { x: targetPlayerX, y: targetPlayerY }, { width, height }),
-    [targetPlayerX, targetPlayerY, width, height],
-  );
+  const [selection, setSelection] = useState<SessionSelection>(() => ({
+    bossId: DEFAULT_BOSS.id,
+    runId: 0,
+  }));
+  const selectBoss = useCallback((bossId: string) => {
+    setSelection((previous) => ({ bossId, runId: previous.runId + 1 }));
+  }, []);
+  const restart = useCallback(() => {
+    setSelection((previous) => ({ bossId: previous.bossId, runId: previous.runId + 1 }));
+  }, []);
+  const boss = getBossById(selection.bossId) ?? DEFAULT_BOSS;
+  const debugMenu = __DEV__ ? (
+    <DebugBossMenu
+      bosses={BOSS_ROSTER}
+      currentBossId={boss.id}
+      onSelectBoss={selectBoss}
+      onRestart={restart}
+    />
+  ) : null;
 
   return (
-    <GameScreen
-      state={state}
-      fps={displayedFps}
-      bulletCount={displayedBulletCount}
-      width={width}
-      height={height}
-      outcome={outcome}
-      onPlayerTouch={onPlayerTouch}
-    />
+    <GameSession key={`${selection.bossId}-${selection.runId}`} boss={boss} debugMenu={debugMenu} />
   );
 }

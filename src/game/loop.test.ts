@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BOSS_TELEGRAPH_MS } from '../config/bossConfig';
 import { FIXED_STEP_MS } from '../config/gameConfig';
 import type { BossDefinition } from './bosses';
 import { GAME_STATUS_LOST, GAME_STATUS_RUNNING, GAME_STATUS_WON } from './gameStatus';
@@ -10,7 +11,8 @@ const PASSIVE_BOSS: BossDefinition = {
   id: 'passive',
   name: 'Passive',
   maxHp: 1,
-  telegraphMs: 500,
+  telegraphMs: BOSS_TELEGRAPH_MS,
+  movement: { amplitudeX: 0, amplitudeY: 0, periodMs: 1000 },
   phases: [{ hpThreshold: 1, attacks: [] }],
 };
 
@@ -18,7 +20,8 @@ const ENDURANCE_BOSS: BossDefinition = {
   id: 'endurance',
   name: 'Endurance',
   maxHp: 10000,
-  telegraphMs: 500,
+  telegraphMs: BOSS_TELEGRAPH_MS,
+  movement: { amplitudeX: 0, amplitudeY: 0, periodMs: 1000 },
   phases: [{ hpThreshold: 1, attacks: [] }],
 };
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import type { NativeSyntheticEvent, NativeTouchEvent } from 'react-native';
@@ -10,27 +11,33 @@ import { HudReadout } from './HudReadout';
 import { PerformanceCounter } from './PerformanceCounter';
 import { ResultBanner } from './ResultBanner';
 
-export function GameScreen({
-  state,
-  fps,
-  bulletCount,
-  width,
-  height,
-  outcome,
-  onPlayerTouch,
-}: {
+interface GameScreenProps {
   state: SharedValue<GameState>;
+  bossId: string;
   fps: SharedValue<number>;
   bulletCount: SharedValue<number>;
   width: number;
   height: number;
   outcome: GameStatus;
+  debugMenu?: ReactNode;
   onPlayerTouch: (event: NativeSyntheticEvent<NativeTouchEvent>) => void;
-}) {
+}
+
+export function GameScreen({
+  state,
+  bossId,
+  fps,
+  bulletCount,
+  width,
+  height,
+  outcome,
+  debugMenu,
+  onPlayerTouch,
+}: GameScreenProps) {
   return (
     <GestureHandlerRootView style={styles.root}>
       <View style={styles.playfield} onTouchStart={onPlayerTouch} onTouchMove={onPlayerTouch}>
-        <GameCanvas state={state} width={width} height={height} />
+        <GameCanvas state={state} bossId={bossId} width={width} height={height} />
         <View pointerEvents="none" style={styles.hud}>
           <HudReadout state={state} />
         </View>
@@ -41,6 +48,7 @@ export function GameScreen({
         ) : null}
         <ResultBanner outcome={outcome} />
       </View>
+      {debugMenu}
     </GestureHandlerRootView>
   );
 }

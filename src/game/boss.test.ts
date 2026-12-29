@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { TEST_BOSS_INTERVAL_MS, TEST_BOSS_TELEGRAPH_MS } from '../config/bossConfig';
-import { TEST_BOSS } from './bosses';
+import { BOSS_PHASE_FLASH_MS, BOSS_PHASE_PAUSE_MS, BOSS_TELEGRAPH_MS } from '../config/bossConfig';
+import { PRISM_LANCER_BEAM_COUNT } from '../config/prismLancerConfig';
+import { SCRAPJAW_BURST_COOLDOWN_MS } from '../config/scrapjawConfig';
+import { PRISM_LANCER, SCRAPJAW } from './bosses';
 import type { BossDefinition } from './bosses';
 import { damageBoss, getBossPhaseIndex, updateBoss } from './boss';
 import { GAME_STATUS_RUNNING, GAME_STATUS_WON } from './gameStatus';
@@ -11,60 +13,84 @@ const SILENT_BOSS: BossDefinition = {
   id: 'silent',
   name: 'Silent',
   maxHp: 45,
-  telegraphMs: 500,
+  telegraphMs: BOSS_TELEGRAPH_MS,
+  movement: { amplitudeX: 0, amplitudeY: 0, periodMs: 1000 },
   phases: [{ hpThreshold: 1, attacks: [] }],
 };
 
 describe('boss', () => {
   it('resolves hp thresholds into phase indices', () => {
-    expect(getBossPhaseIndex(1, TEST_BOSS.phases)).toBe(0);
-    expect(getBossPhaseIndex(0.66, TEST_BOSS.phases)).toBe(1);
-    expect(getBossPhaseIndex(0.4, TEST_BOSS.phases)).toBe(1);
-    expect(getBossPhaseIndex(0.33, TEST_BOSS.phases)).toBe(2);
+    expect(getBossPhaseIndex(1, SCRAPJAW.phases)).toBe(0);
+    expect(getBossPhaseIndex(0.66, SCRAPJAW.phases)).toBe(1);
+    expect(getBossPhaseIndex(0.4, SCRAPJAW.phases)).toBe(1);
+    expect(getBossPhaseIndex(0.33, SCRAPJAW.phases)).toBe(2);
   });
 
   it('waits for the telegraph before firing the first attack', () => {
-    const state = createGameState(TEST_BOSS);
+    const state = createGameState(SCRAPJAW);
 
-    updateBoss(state, 499);
+    updateBoss(state, BOSS_TELEGRAPH_MS - 1);
     expect(state.enemyBullets.activeCount).toBe(0);
     expect(state.boss.telegraphing).toBe(1);
 
     updateBoss(state, 1);
     expect(state.enemyBullets.activeCount).toBe(3);
     expect(state.boss.telegraphing).toBe(0);
-    expect(state.boss.cooldownMs).toBe(1100);
+    expect(state.boss.cooldownMs).toBe(SCRAPJAW_BURST_COOLDOWN_MS);
   });
 
-  it('starts the next telegraph when the attack interval elapses', () => {
-    const state = createGameState(TEST_BOSS);
-    updateBoss(state, 500);
-    const cooldownMs = TEST_BOSS_INTERVAL_MS - TEST_BOSS_TELEGRAPH_MS;
+  it('starts the next telegraph when the attack cooldown elapses', () => {
+    const state = createGameState(SCRAPJAW);
+    updateBoss(state, BOSS_TELEGRAPH_MS);
 
-    updateBoss(state, cooldownMs - 1);
+    updateBoss(state, SCRAPJAW_BURST_COOLDOWN_MS - 1);
     expect(state.boss.telegraphing).toBe(0);
     updateBoss(state, 1);
     expect(state.boss.telegraphing).toBe(1);
-    expect(state.boss.telegraphRemainingMs).toBe(TEST_BOSS_TELEGRAPH_MS);
+    expect(state.boss.telegraphRemainingMs).toBe(BOSS_TELEGRAPH_MS);
   });
 
-  it('clears enemy bullets on a phase change', () => {
-    const state = createGameState(TEST_BOSS);
+  it('pauses after a phase change, flashes, and clears bullets and beams', () => {
+    const state = createGameState(PRISM_LANCER);
+    expect(state.beams.count).toBe(PRISM_LANCER_BEAM_COUNT);
+    expect(state.beams.warning).toBe(1);
     spawnBullet(state.enemyBullets, 100, 100);
-    damageBoss(state, 16);
+
+    // 135 -> 89 hp is 65.9%, just under the 66% phase threshold.
+    damageBoss(state, 46);
 
     expect(state.boss.phaseIndex).toBe(1);
     expect(state.enemyBullets.activeCount).toBe(0);
+    expect(state.beams.count).toBe(0);
+    expect(state.beams.warning).toBe(0);
+    expect(state.boss.pauseRemainingMs).toBe(BOSS_PHASE_PAUSE_MS);
+    expect(state.boss.flashRemainingMs).toBe(BOSS_PHASE_FLASH_MS);
+    expect(state.boss.telegraphing).toBe(0);
+
+    updateBoss(state, 100);
+    expect(state.boss.pauseRemainingMs).toBe(BOSS_PHASE_PAUSE_MS - 100);
+    expect(state.boss.flashRemainingMs).toBe(BOSS_PHASE_FLASH_MS - 100);
+    expect(state.boss.telegraphing).toBe(0);
+    expect(state.enemyBullets.activeCount).toBe(0);
+
+    updateBoss(state, BOSS_PHASE_PAUSE_MS - 100);
+    expect(state.boss.pauseRemainingMs).toBe(0);
+    expect(state.boss.flashRemainingMs).toBe(0);
     expect(state.boss.telegraphing).toBe(1);
+    expect(state.boss.telegraphRemainingMs).toBe(BOSS_TELEGRAPH_MS);
+
+    updateBoss(state, BOSS_TELEGRAPH_MS);
+    expect(state.enemyBullets.activeCount).toBeGreaterThan(0);
   });
 
-  it('wins when boss hp reaches zero', () => {
-    const state = createGameState(TEST_BOSS);
-    damageBoss(state, TEST_BOSS.maxHp);
+  it('wins when boss hp reaches zero and clears beams', () => {
+    const state = createGameState(PRISM_LANCER);
+    damageBoss(state, PRISM_LANCER.maxHp);
 
     expect(state.boss.hp).toBe(0);
     expect(state.status).toBe(GAME_STATUS_WON);
     expect(state.resultVersion).toBe(1);
+    expect(state.beams.count).toBe(0);
   });
 
   it('ignores damage when the run is already over', () => {

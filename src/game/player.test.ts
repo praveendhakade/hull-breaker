@@ -5,14 +5,14 @@ import {
   PLAYER_INVULNERABILITY_MS,
   PLAYER_MAX_HP,
 } from '../config/playerConfig';
-import { TEST_BOSS } from './bosses';
+import { DEFAULT_BOSS } from './bosses';
 import { GAME_STATUS_LOST } from './gameStatus';
 import { damagePlayer, updatePlayer } from './player';
 import { createGameState } from './state';
 
 describe('player', () => {
   it('auto-fires at six shots per second from the player pool', () => {
-    const state = createGameState(TEST_BOSS);
+    const state = createGameState(DEFAULT_BOSS);
     for (let index = 0; index < 60; index += 1) updatePlayer(state, FIXED_STEP_MS);
 
     expect(state.playerBullets.activeCount).toBe(6);
@@ -20,7 +20,7 @@ describe('player', () => {
   });
 
   it('grants invulnerability after a hit and ignores damage while blinking', () => {
-    const state = createGameState(TEST_BOSS);
+    const state = createGameState(DEFAULT_BOSS);
     damagePlayer(state);
 
     expect(state.playerHp).toBe(PLAYER_MAX_HP - 1);
@@ -37,7 +37,7 @@ describe('player', () => {
   });
 
   it('ends the run when hp reaches zero', () => {
-    const state = createGameState(TEST_BOSS);
+    const state = createGameState(DEFAULT_BOSS);
     for (let index = 0; index < PLAYER_MAX_HP; index += 1) {
       state.playerInvulnerableMs = 0;
       damagePlayer(state);
@@ -50,7 +50,7 @@ describe('player', () => {
   });
 
   it('does not take damage after the run has ended', () => {
-    const state = createGameState(TEST_BOSS);
+    const state = createGameState(DEFAULT_BOSS);
     state.status = GAME_STATUS_LOST;
     damagePlayer(state);
 

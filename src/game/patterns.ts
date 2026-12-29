@@ -1,5 +1,5 @@
 import { WORLD_WIDTH } from '../config/gameConfig';
-import { WALL_BULLET_MARGIN, WALL_GAP_WIDTH } from '../config/patternConfig';
+import { SWEEP_ARC_DEGREES, WALL_BULLET_MARGIN, WALL_GAP_WIDTH } from '../config/patternConfig';
 import type { PatternParams } from './bosses/types';
 import { setBulletVelocity, spawnBullet } from './pools';
 import type { BulletPool } from './pools';
@@ -14,6 +14,7 @@ interface PatternState {
 const DEGREES_TO_RADIANS = Math.PI / 180;
 const FULL_CIRCLE_RADIANS = Math.PI * 2;
 const DOWN_ANGLE = Math.PI / 2;
+const SWEEP_HALF_ARC_RADIANS = (SWEEP_ARC_DEGREES * DEGREES_TO_RADIANS) / 2;
 
 function wrapAngle(angle: number): number {
   'worklet';
@@ -49,6 +50,19 @@ export function fireSpiral(state: PatternState, params: PatternParams): void {
   state.boss.patternAngle = wrapAngle(baseAngle + params.angleStep * DEGREES_TO_RADIANS);
 }
 
+// Double spiral: one spiral turns forward and a mirrored spiral turns backward.
+export function fireDoubleSpiral(state: PatternState, params: PatternParams): void {
+  'worklet';
+  if (params.count <= 0) return;
+  const armStep = FULL_CIRCLE_RADIANS / params.count;
+  const baseAngle = state.boss.patternAngle;
+  for (let index = 0; index < params.count; index += 1) {
+    emitFromBoss(state, baseAngle + index * armStep, params.speed);
+    emitFromBoss(state, -baseAngle + index * armStep, params.speed);
+  }
+  state.boss.patternAngle = wrapAngle(baseAngle + params.angleStep * DEGREES_TO_RADIANS);
+}
+
 // Aimed burst: count bullets centered on the player, spaced by angleStep degrees.
 export function fireAimedBurst(state: PatternState, params: PatternParams): void {
   'worklet';
@@ -62,12 +76,12 @@ export function fireAimedBurst(state: PatternState, params: PatternParams): void
   }
 }
 
-// Sweep stream: a fan of count bullets that walks by angleStep degrees per volley.
+// Sweep stream: a fan that walks across the sweep arc by angleStep degrees per volley.
 export function fireSweepStream(state: PatternState, params: PatternParams): void {
   'worklet';
   if (params.count <= 0) return;
   const angleStep = params.angleStep * DEGREES_TO_RADIANS;
-  const centerAngle = DOWN_ANGLE + state.boss.patternAngle;
+  const centerAngle = DOWN_ANGLE + state.boss.patternAngle - SWEEP_HALF_ARC_RADIANS;
   const centerOffset = (params.count - 1) / 2;
   for (let index = 0; index < params.count; index += 1) {
     emitFromBoss(state, centerAngle + (index - centerOffset) * angleStep, params.speed);

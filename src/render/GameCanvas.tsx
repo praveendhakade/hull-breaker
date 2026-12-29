@@ -10,14 +10,18 @@ import { COLORS } from '../theme';
 import { BossHealthBar } from './BossHealthBar';
 import { BossSprite } from './BossSprite';
 import { BulletLayer } from './BulletLayer';
+import { PhaseFlash } from './PhaseFlash';
 import { PlayerShip } from './PlayerShip';
+import { PrismBeams } from './PrismBeams';
 
 export function GameCanvas({
   state,
+  bossId,
   width,
   height,
 }: {
   state: SharedValue<GameState>;
+  bossId: string;
   width: number;
   height: number;
 }) {
@@ -25,7 +29,8 @@ export function GameCanvas({
     <Canvas style={StyleSheet.absoluteFill}>
       <Group transform={[{ scaleX: width / WORLD_WIDTH }, { scaleY: height / WORLD_HEIGHT }]}>
         <BossHealthBar state={state} />
-        <BossSprite state={state} />
+        <PrismBeams state={state} />
+        <BossSprite state={state} bossId={bossId} />
         <BulletLayer
           state={state}
           poolKey="playerBullets"
@@ -41,6 +46,7 @@ export function GameCanvas({
           color={COLORS.enemyBullet}
         />
         <PlayerShip state={state} />
+        <PhaseFlash state={state} />
       </Group>
     </Canvas>
   );

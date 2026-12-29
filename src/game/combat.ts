@@ -1,5 +1,10 @@
 import { ENEMY_BULLET_RADIUS } from '../config/patternConfig';
-import { PLAYER_BULLET_DAMAGE, PLAYER_BULLET_RADIUS } from '../config/playerConfig';
+import {
+  PLAYER_BULLET_DAMAGE,
+  PLAYER_BULLET_RADIUS,
+  PLAYER_HIT_RADIUS,
+} from '../config/playerConfig';
+import { isBeamHittingPlayer } from './bossBeams';
 import { damageBoss } from './boss';
 import { circlesOverlap } from './collision';
 import { GAME_STATUS_RUNNING } from './gameStatus';
@@ -36,9 +41,18 @@ function resolveEnemyBullets(state: GameState): void {
   }
 }
 
+function resolveBossBeams(state: GameState): void {
+  'worklet';
+  if (state.playerInvulnerableMs > 0) return;
+  if (!isBeamHittingPlayer(state.beams, state.playerX, PLAYER_HIT_RADIUS)) return;
+  damagePlayer(state);
+}
+
 export function resolveCombat(state: GameState): void {
   'worklet';
   resolvePlayerBullets(state);
   if (state.status !== GAME_STATUS_RUNNING) return;
   resolveEnemyBullets(state);
+  if (state.status !== GAME_STATUS_RUNNING) return;
+  resolveBossBeams(state);
 }

@@ -11,10 +11,10 @@ function stepGame(state: GameState, stepSeconds: number): void {
   state.runTimeMs += FIXED_STEP_MS;
   state.playerCircle.x = state.playerX;
   state.playerCircle.y = state.playerY;
-  state.bossCircle.x = state.boss.x;
-  state.bossCircle.y = state.boss.y;
   updatePlayer(state, FIXED_STEP_MS);
   updateBoss(state, FIXED_STEP_MS);
+  state.bossCircle.x = state.boss.x;
+  state.bossCircle.y = state.boss.y;
   updateBulletPool(state.playerBullets, stepSeconds);
   updateBulletPool(state.enemyBullets, stepSeconds);
   resolveCombat(state);
