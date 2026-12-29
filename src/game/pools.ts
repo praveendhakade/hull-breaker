@@ -27,7 +27,7 @@ export function createBulletPool(): BulletPool {
 
 // Reuse fixed slots; a full pool replaces the next slot instead of allocating.
 export function spawnBullet(pool: BulletPool, x: number, y: number, velocityY: number): void {
-  "worklet";
+  'worklet';
   const slot = pool.nextSlot;
   pool.nextSlot = (slot + 1) % MAX_BULLETS;
   if (pool.active[slot] === 0) pool.activeCount += 1;
@@ -38,7 +38,7 @@ export function spawnBullet(pool: BulletPool, x: number, y: number, velocityY: n
 }
 
 export function spawnDebugBullets(pool: BulletPool): void {
-  "worklet";
+  'worklet';
   for (let index = 0; index < DEBUG_BULLETS; index += 1) {
     const x = 12 + ((index * 47) % 336);
     const y = -20 + ((index * 83) % 660);

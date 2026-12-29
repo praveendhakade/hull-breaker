@@ -1,4 +1,5 @@
-import { BulletPool, createBulletPool, spawnDebugBullets } from "./pools";
+import { createBulletPool, spawnDebugBullets } from './pools';
+import type { BulletPool } from './pools';
 
 export const WORLD_WIDTH = 360;
 export const WORLD_HEIGHT = 640;
