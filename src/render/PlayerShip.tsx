@@ -1,23 +1,40 @@
-import { Circle } from '@shopify/react-native-skia';
+import { Circle, Group } from '@shopify/react-native-skia';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
+import { PLAYER_BLINK_INTERVAL_MS } from '../config/playerConfig';
 import type { GameState } from '../game/state';
+import { COLORS } from '../theme';
 
-const SHIP_COLOR = '#3DF2FF';
+const NOSE_OFFSET_Y = 17;
+const WING_OFFSET_X = 13;
+const WING_OFFSET_Y = 13;
+const NOSE_RADIUS = 5;
+const BODY_RADIUS = 9;
+const WING_RADIUS = 4;
+const BLINK_MIN_OPACITY = 0.25;
 
 export function PlayerShip({ state }: { state: SharedValue<GameState> }) {
   const centerX = useDerivedValue(() => state.value.playerX);
   const centerY = useDerivedValue(() => state.value.playerY);
-  const noseY = useDerivedValue(() => state.value.playerY - 17);
-  const wingLeftX = useDerivedValue(() => state.value.playerX - 13);
-  const wingRightX = useDerivedValue(() => state.value.playerX + 13);
-  const wingY = useDerivedValue(() => state.value.playerY + 13);
+  const noseY = useDerivedValue(() => state.value.playerY - NOSE_OFFSET_Y);
+  const wingLeftX = useDerivedValue(() => state.value.playerX - WING_OFFSET_X);
+  const wingRightX = useDerivedValue(() => state.value.playerX + WING_OFFSET_X);
+  const wingY = useDerivedValue(() => state.value.playerY + WING_OFFSET_Y);
+  const opacity = useDerivedValue(() =>
+    getShipOpacity(state.value.playerInvulnerableMs, state.value.runTimeMs),
+  );
 
   return (
-    <>
-      <Circle cx={centerX} cy={noseY} r={5} color={SHIP_COLOR} />
-      <Circle cx={centerX} cy={centerY} r={9} color={SHIP_COLOR} />
-      <Circle cx={wingLeftX} cy={wingY} r={4} color={SHIP_COLOR} />
-      <Circle cx={wingRightX} cy={wingY} r={4} color={SHIP_COLOR} />
-    </>
+    <Group opacity={opacity}>
+      <Circle cx={centerX} cy={noseY} r={NOSE_RADIUS} color={COLORS.player} />
+      <Circle cx={centerX} cy={centerY} r={BODY_RADIUS} color={COLORS.player} />
+      <Circle cx={wingLeftX} cy={wingY} r={WING_RADIUS} color={COLORS.player} />
+      <Circle cx={wingRightX} cy={wingY} r={WING_RADIUS} color={COLORS.player} />
+    </Group>
   );
+}
+
+function getShipOpacity(invulnerableMs: number, runTimeMs: number): number {
+  'worklet';
+  if (invulnerableMs <= 0) return 1;
+  return Math.floor(runTimeMs / PLAYER_BLINK_INTERVAL_MS) % 2 === 0 ? 1 : BLINK_MIN_OPACITY;
 }

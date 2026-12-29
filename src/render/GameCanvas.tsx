@@ -1,12 +1,16 @@
 import { Canvas, Group } from '@shopify/react-native-skia';
 import { StyleSheet } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
-import { BulletSprite } from './BulletSprite';
-import { PlayerShip } from './PlayerShip';
+import { ENEMY_BULLET_RADIUS } from '../config/patternConfig';
+import { WORLD_HEIGHT, WORLD_WIDTH } from '../config/gameConfig';
+import { PLAYER_BULLET_RADIUS } from '../config/playerConfig';
+import { MAX_ENEMY_BULLETS, MAX_PLAYER_BULLETS } from '../game/pools';
 import type { GameState } from '../game/state';
-import { WORLD_HEIGHT, WORLD_WIDTH } from '../game/state';
-
-const BULLET_POOL_SIZE = 300;
+import { COLORS } from '../theme';
+import { BossHealthBar } from './BossHealthBar';
+import { BossSprite } from './BossSprite';
+import { BulletLayer } from './BulletLayer';
+import { PlayerShip } from './PlayerShip';
 
 export function GameCanvas({
   state,
@@ -20,9 +24,22 @@ export function GameCanvas({
   return (
     <Canvas style={StyleSheet.absoluteFill}>
       <Group transform={[{ scaleX: width / WORLD_WIDTH }, { scaleY: height / WORLD_HEIGHT }]}>
-        {Array.from({ length: BULLET_POOL_SIZE }, (_, index) => (
-          <BulletSprite key={index} state={state} index={index} />
-        ))}
+        <BossHealthBar state={state} />
+        <BossSprite state={state} />
+        <BulletLayer
+          state={state}
+          poolKey="playerBullets"
+          count={MAX_PLAYER_BULLETS}
+          radius={PLAYER_BULLET_RADIUS}
+          color={COLORS.playerBullet}
+        />
+        <BulletLayer
+          state={state}
+          poolKey="enemyBullets"
+          count={MAX_ENEMY_BULLETS}
+          radius={ENEMY_BULLET_RADIUS}
+          color={COLORS.enemyBullet}
+        />
         <PlayerShip state={state} />
       </Group>
     </Canvas>

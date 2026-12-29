@@ -1,33 +1,47 @@
-import { WORLD_HEIGHT } from './state';
+import { FIXED_STEP_MS, FPS_WINDOW_MS, MAX_FRAME_GAP_MS } from '../config/gameConfig';
+import { updateBoss } from './boss';
+import { updateBulletPool } from './bullets';
+import { resolveCombat } from './combat';
+import { GAME_STATUS_RUNNING } from './gameStatus';
+import { updatePlayer } from './player';
 import type { GameState } from './state';
-import { MAX_BULLETS } from './pools';
 
-export const FIXED_STEP_MS = 1000 / 60;
-export const MAX_FRAME_GAP_MS = 50;
-
-// Fixed-step worklet: the pool is preallocated and this path creates no objects.
 export function advanceFixedStep(state: GameState): GameState {
   'worklet';
+  if (state.status !== GAME_STATUS_RUNNING) return state;
   const frameMs = Math.min(state.frameDeltaMs, MAX_FRAME_GAP_MS);
   state.accumulatorMs += frameMs;
+  const stepSeconds = FIXED_STEP_MS / 1000;
   while (state.accumulatorMs >= FIXED_STEP_MS) {
     state.accumulatorMs -= FIXED_STEP_MS;
-    for (let index = 0; index < MAX_BULLETS; index += 1) {
-      if ((state.bullets.active[index] ?? 0) === 0) continue;
-      const currentY = state.bullets.y[index] ?? -16;
-      const velocityY = state.bullets.velocityY[index] ?? 0;
-      const nextY = currentY + velocityY * (FIXED_STEP_MS / 1000);
-      state.bullets.y[index] = nextY > WORLD_HEIGHT + 16 ? -16 : nextY;
-    }
+    stepGame(state, stepSeconds);
+    if (state.status !== GAME_STATUS_RUNNING) break;
   }
+  updateFps(state);
+  return state;
+}
 
+function stepGame(state: GameState, stepSeconds: number): void {
+  'worklet';
+  state.runTimeMs += FIXED_STEP_MS;
+  state.playerCircle.x = state.playerX;
+  state.playerCircle.y = state.playerY;
+  state.bossCircle.x = state.boss.x;
+  state.bossCircle.y = state.boss.y;
+  updatePlayer(state, FIXED_STEP_MS);
+  updateBoss(state, FIXED_STEP_MS);
+  updateBulletPool(state.playerBullets, stepSeconds);
+  updateBulletPool(state.enemyBullets, stepSeconds);
+  resolveCombat(state);
+}
+
+function updateFps(state: GameState): void {
+  'worklet';
   state.framesForFps += 1;
   state.elapsedForFpsMs += state.observedFrameDeltaMs;
-  if (state.elapsedForFpsMs >= 1000) {
-    state.fps = Math.round((state.framesForFps * 1000) / state.elapsedForFpsMs);
-    state.framesForFps = 0;
-    state.elapsedForFpsMs = 0;
-    state.statsVersion += 1;
-  }
-  return state;
+  if (state.elapsedForFpsMs < FPS_WINDOW_MS) return;
+  state.fps = Math.round((state.framesForFps * 1000) / state.elapsedForFpsMs);
+  state.framesForFps = 0;
+  state.elapsedForFpsMs = 0;
+  state.statsVersion += 1;
 }

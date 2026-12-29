@@ -1,12 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import type { NativeSyntheticEvent, NativeTouchEvent } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
-import { GameCanvas } from '../render/GameCanvas';
+import type { GameStatus } from '../game/gameStatus';
 import type { GameState } from '../game/state';
+import { GameCanvas } from '../render/GameCanvas';
+import { COLORS } from '../theme';
+import { HudReadout } from './HudReadout';
 import { PerformanceCounter } from './PerformanceCounter';
-
-const COLORS = { background: '#0B0F1A', text: '#EAF2FF' };
+import { ResultBanner } from './ResultBanner';
 
 export function GameScreen({
   state,
@@ -14,6 +16,7 @@ export function GameScreen({
   bulletCount,
   width,
   height,
+  outcome,
   onPlayerTouch,
 }: {
   state: SharedValue<GameState>;
@@ -21,15 +24,22 @@ export function GameScreen({
   bulletCount: SharedValue<number>;
   width: number;
   height: number;
+  outcome: GameStatus;
   onPlayerTouch: (event: NativeSyntheticEvent<NativeTouchEvent>) => void;
 }) {
   return (
     <GestureHandlerRootView style={styles.root}>
       <View style={styles.playfield} onTouchStart={onPlayerTouch} onTouchMove={onPlayerTouch}>
         <GameCanvas state={state} width={width} height={height} />
-        <PerformanceCounter fps={fps} bulletCount={bulletCount} />
-        <Text style={styles.title}>HULLBREAKER</Text>
-        <Text style={styles.instructions}>DRAG TO MOVE · 200 BULLET SPIKE</Text>
+        <View pointerEvents="none" style={styles.hud}>
+          <HudReadout state={state} />
+        </View>
+        {__DEV__ ? (
+          <View pointerEvents="none" style={styles.debug}>
+            <PerformanceCounter fps={fps} bulletCount={bulletCount} />
+          </View>
+        ) : null}
+        <ResultBanner outcome={outcome} />
       </View>
     </GestureHandlerRootView>
   );
@@ -38,21 +48,6 @@ export function GameScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.background },
   playfield: { flex: 1, backgroundColor: COLORS.background },
-  title: {
-    position: 'absolute',
-    top: 20,
-    alignSelf: 'center',
-    color: COLORS.text,
-    fontSize: 16,
-    letterSpacing: 3,
-    fontWeight: '700',
-  },
-  instructions: {
-    position: 'absolute',
-    bottom: 28,
-    alignSelf: 'center',
-    color: COLORS.text,
-    fontSize: 11,
-    letterSpacing: 1,
-  },
+  hud: { position: 'absolute', bottom: 18, left: 18 },
+  debug: { position: 'absolute', top: 8, left: 12 },
 });

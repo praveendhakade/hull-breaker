@@ -1,12 +1,35 @@
-import { createBulletPool, spawnDebugBullets } from './pools';
-import type { BulletPool } from './pools';
-
-export const WORLD_WIDTH = 360;
-export const WORLD_HEIGHT = 640;
+import { createBossRuntime } from './bossRuntime';
+import type { BossRuntime } from './bossRuntime';
+import { TEST_BOSS } from './bosses';
+import type { BossDefinition } from './bosses';
+import type { Circle } from './collision';
+import { GAME_STATUS_RUNNING, type GameStatus } from './gameStatus';
+import { createBulletPool, MAX_ENEMY_BULLETS, MAX_PLAYER_BULLETS } from './pools';
+import { BOSS_RADIUS } from '../config/bossConfig';
+import {
+  PLAYER_FIRE_INTERVAL_MS,
+  PLAYER_HIT_RADIUS,
+  PLAYER_MAX_HP,
+  PLAYER_START_X,
+  PLAYER_START_Y,
+} from '../config/playerConfig';
 
 export interface GameState {
+  status: GameStatus;
+  resultVersion: number;
+  runTimeMs: number;
   playerX: number;
   playerY: number;
+  playerHp: number;
+  playerInvulnerableMs: number;
+  playerHitVersion: number;
+  playerFireTimerMs: number;
+  playerCircle: Circle;
+  bossDefinition: BossDefinition;
+  boss: BossRuntime;
+  bossCircle: Circle;
+  playerBullets: ReturnType<typeof createBulletPool>;
+  enemyBullets: ReturnType<typeof createBulletPool>;
   accumulatorMs: number;
   frameDeltaMs: number;
   observedFrameDeltaMs: number;
@@ -14,13 +37,26 @@ export interface GameState {
   framesForFps: number;
   fps: number;
   statsVersion: number;
-  bullets: BulletPool;
 }
 
-export function createInitialState(): GameState {
-  const state: GameState = {
-    playerX: WORLD_WIDTH / 2,
-    playerY: WORLD_HEIGHT - 78,
+export function createGameState(bossDefinition: BossDefinition): GameState {
+  const boss = createBossRuntime(bossDefinition);
+  return {
+    status: GAME_STATUS_RUNNING,
+    resultVersion: 0,
+    runTimeMs: 0,
+    playerX: PLAYER_START_X,
+    playerY: PLAYER_START_Y,
+    playerHp: PLAYER_MAX_HP,
+    playerInvulnerableMs: 0,
+    playerHitVersion: 0,
+    playerFireTimerMs: PLAYER_FIRE_INTERVAL_MS,
+    playerCircle: { x: PLAYER_START_X, y: PLAYER_START_Y, radius: PLAYER_HIT_RADIUS },
+    bossDefinition,
+    boss,
+    bossCircle: { x: boss.x, y: boss.y, radius: BOSS_RADIUS },
+    playerBullets: createBulletPool(MAX_PLAYER_BULLETS),
+    enemyBullets: createBulletPool(MAX_ENEMY_BULLETS),
     accumulatorMs: 0,
     frameDeltaMs: 0,
     observedFrameDeltaMs: 0,
@@ -28,8 +64,9 @@ export function createInitialState(): GameState {
     framesForFps: 0,
     fps: 0,
     statsVersion: 0,
-    bullets: createBulletPool(),
   };
-  spawnDebugBullets(state.bullets);
-  return state;
+}
+
+export function createInitialState(): GameState {
+  return createGameState(TEST_BOSS);
 }

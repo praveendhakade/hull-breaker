@@ -1,0 +1,44 @@
+import { ENEMY_BULLET_RADIUS } from '../config/patternConfig';
+import { PLAYER_BULLET_DAMAGE, PLAYER_BULLET_RADIUS } from '../config/playerConfig';
+import { damageBoss } from './boss';
+import { circlesOverlap } from './collision';
+import { GAME_STATUS_RUNNING } from './gameStatus';
+import { damagePlayer } from './player';
+import { deactivateBullet } from './pools';
+import type { GameState } from './state';
+
+export function resolveCombat(state: GameState): void {
+  'worklet';
+  resolvePlayerBullets(state);
+  if (state.status !== GAME_STATUS_RUNNING) return;
+  resolveEnemyBullets(state);
+}
+
+function resolvePlayerBullets(state: GameState): void {
+  'worklet';
+  const pool = state.playerBullets;
+  for (let index = 0; index < pool.capacity; index += 1) {
+    if (pool.active[index] !== 1) continue;
+    const x = pool.x[index] ?? 0;
+    const y = pool.y[index] ?? 0;
+    if (!circlesOverlap(state.bossCircle, x, y, PLAYER_BULLET_RADIUS)) continue;
+    deactivateBullet(pool, index);
+    damageBoss(state, PLAYER_BULLET_DAMAGE);
+    if (state.status !== GAME_STATUS_RUNNING) return;
+  }
+}
+
+function resolveEnemyBullets(state: GameState): void {
+  'worklet';
+  if (state.playerInvulnerableMs > 0) return;
+  const pool = state.enemyBullets;
+  for (let index = 0; index < pool.capacity; index += 1) {
+    if (pool.active[index] !== 1) continue;
+    const x = pool.x[index] ?? 0;
+    const y = pool.y[index] ?? 0;
+    if (!circlesOverlap(state.playerCircle, x, y, ENEMY_BULLET_RADIUS)) continue;
+    deactivateBullet(pool, index);
+    damagePlayer(state);
+    return;
+  }
+}
