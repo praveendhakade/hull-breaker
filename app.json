@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Hullbreaker: Boss Rush",
+    "slug": "hullbreaker-boss-rush",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.yourname.hullbreaker"
+    },
+    "plugins": ["expo-dev-client"]
+  }
+}
