@@ -1,6 +1,4 @@
-import type { NativeSyntheticEvent, NativeTouchEvent } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
-import { WORLD_HEIGHT, WORLD_WIDTH } from '../config/gameConfig';
 import {
   PLAYER_MAX_X,
   PLAYER_MAX_Y,
@@ -10,12 +8,12 @@ import {
 } from '../config/playerConfig';
 
 export function movePlayerToTouch(
-  event: NativeSyntheticEvent<NativeTouchEvent>,
+  worldX: number,
+  worldY: number,
   targets: { x: SharedValue<number>; y: SharedValue<number> },
-  viewport: { width: number; height: number },
-) {
-  const x = (event.nativeEvent.locationX * WORLD_WIDTH) / viewport.width;
-  const y = ((event.nativeEvent.locationY - TOUCH_Y_OFFSET) * WORLD_HEIGHT) / viewport.height;
-  targets.x.set(Math.max(PLAYER_MIN_X, Math.min(PLAYER_MAX_X, x)));
-  targets.y.set(Math.max(PLAYER_MIN_Y, Math.min(PLAYER_MAX_Y, y)));
+): void {
+  const x = Math.max(PLAYER_MIN_X, Math.min(PLAYER_MAX_X, worldX));
+  const y = Math.max(PLAYER_MIN_Y, Math.min(PLAYER_MAX_Y, worldY - TOUCH_Y_OFFSET));
+  targets.x.set(x);
+  targets.y.set(y);
 }

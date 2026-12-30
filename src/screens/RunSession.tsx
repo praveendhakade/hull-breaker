@@ -1,17 +1,21 @@
 import type { ReactNode } from 'react';
 import { BOSS_ROSTER } from '../game/bosses';
-import { GAME_STATUS_LOST, GAME_STATUS_WON } from '../game/gameStatus';
+import type { RunResult } from '../game/profile';
 import { DebugBossMenu } from './DebugBossMenu';
-import { GameSession } from './GameSession';
-import { RunEndScreen } from './RunEndScreen';
-import { UpgradeScreen } from './UpgradeScreen';
+import { RunFightView } from './RunFightView';
+import { RunPhaseView } from './RunPhaseView';
+import { useRunFinish } from './useRunFinish';
+import { useRunPauseControl } from './useRunPauseControl';
 import { useRunSession } from './useRunSession';
 
 interface RunSessionProps {
   initialBossIndex: number;
+  bestTimeMs: number | null;
   onSelectBoss: (bossId: string) => void;
-  onRestart: () => void;
-  onNewRun: () => void;
+  onDebugRestart: () => void;
+  onRetry: () => void;
+  onMenu: () => void;
+  onRunFinished: (result: RunResult) => void;
 }
 
 function buildDebugMenu(
@@ -32,50 +36,52 @@ function buildDebugMenu(
 
 export function RunSession({
   initialBossIndex,
+  bestTimeMs,
   onSelectBoss,
-  onRestart,
-  onNewRun,
+  onDebugRestart,
+  onRetry,
+  onMenu,
+  onRunFinished,
 }: RunSessionProps) {
-  const { progress, phase, offer, currentBoss, nextBoss, handleFightEnd, handleChooseUpgrade } =
-    useRunSession(initialBossIndex);
+  const flow = useRunSession(initialBossIndex);
+  const { paused, pause, resume } = useRunPauseControl(flow.phase, onMenu);
+  const handleRunFightEnd = useRunFinish({
+    bossIndex: flow.progress.bossIndex,
+    onFightEnd: flow.handleFightEnd,
+    onRunFinished,
+    onFightResolved: resume,
+  });
+  const debugBossId = flow.phase === 'upgrade' ? flow.nextBoss.id : flow.currentBoss.id;
+  const debugMenu = buildDebugMenu(debugBossId, onSelectBoss, onDebugRestart);
 
-  const debugBossId = phase === 'upgrade' ? nextBoss.id : currentBoss.id;
-  const debugMenu = buildDebugMenu(debugBossId, onSelectBoss, onRestart);
-
-  if (phase === 'upgrade') {
+  if (flow.phase !== 'fight') {
     return (
-      <UpgradeScreen
-        nextBossName={nextBoss.name}
-        choices={offer}
-        upgrades={progress.upgrades}
-        onChoose={handleChooseUpgrade}
-        debugMenu={debugMenu}
-      />
-    );
-  }
-
-  if (phase === 'complete' || phase === 'defeat') {
-    return (
-      <RunEndScreen
-        outcome={phase === 'complete' ? GAME_STATUS_WON : GAME_STATUS_LOST}
-        bossName={currentBoss.name}
-        runTimeMs={progress.runTimeMs}
-        onNewRun={onNewRun}
+      <RunPhaseView
+        phase={flow.phase}
+        progress={flow.progress}
+        offer={flow.offer}
+        currentBoss={flow.currentBoss}
+        nextBoss={flow.nextBoss}
+        bestTimeMs={bestTimeMs}
+        onChooseUpgrade={flow.handleChooseUpgrade}
+        onRetry={onRetry}
+        onMenu={onMenu}
         debugMenu={debugMenu}
       />
     );
   }
 
   return (
-    <GameSession
-      key={currentBoss.id}
-      boss={currentBoss}
-      fight={{
-        playerHp: progress.playerHp,
-        upgrades: progress.upgrades,
-        elapsedRunTimeMs: progress.runTimeMs,
-      }}
-      onFightEnd={handleFightEnd}
+    <RunFightView
+      boss={flow.currentBoss}
+      playerHp={flow.progress.playerHp}
+      upgrades={flow.progress.upgrades}
+      elapsedRunTimeMs={flow.progress.runTimeMs}
+      paused={paused}
+      onPause={pause}
+      onResume={resume}
+      onQuit={onMenu}
+      onFightEnd={handleRunFightEnd}
       debugMenu={debugMenu}
     />
   );

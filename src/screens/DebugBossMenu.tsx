@@ -37,7 +37,7 @@ export function DebugBossMenu({
 }
 
 const styles = StyleSheet.create({
-  overlay: { position: 'absolute', top: 48, right: 10, alignItems: 'flex-end' },
+  overlay: { position: 'absolute', top: 62, right: 10, alignItems: 'flex-end' },
   panel: {
     backgroundColor: 'rgba(11, 15, 26, 0.82)',
     borderRadius: 8,
