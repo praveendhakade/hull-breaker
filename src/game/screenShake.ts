@@ -8,6 +8,15 @@ import {
 } from '../config/juiceConfig';
 import type { GameState } from './state';
 
+// Worklet helpers must appear before callers so UI-runtime closures can resolve them.
+function triggerShake(state: GameState, magnitude: number, durationMs: number): void {
+  'worklet';
+  if (state.shakeRemainingMs > 0 && magnitude < state.shakeMagnitude) return;
+  state.shakeMagnitude = magnitude;
+  state.shakeDurationMs = durationMs;
+  state.shakeRemainingMs = durationMs;
+}
+
 export function triggerBossHitShake(state: GameState): void {
   'worklet';
   triggerShake(state, BOSS_HIT_SHAKE_MAGNITUDE, BOSS_HIT_SHAKE_DURATION_MS);
@@ -16,14 +25,6 @@ export function triggerBossHitShake(state: GameState): void {
 export function triggerBossDeathShake(state: GameState): void {
   'worklet';
   triggerShake(state, BOSS_DEATH_SHAKE_MAGNITUDE, BOSS_DEATH_SHAKE_DURATION_MS);
-}
-
-function triggerShake(state: GameState, magnitude: number, durationMs: number): void {
-  'worklet';
-  if (state.shakeRemainingMs > 0 && magnitude < state.shakeMagnitude) return;
-  state.shakeMagnitude = magnitude;
-  state.shakeDurationMs = durationMs;
-  state.shakeRemainingMs = durationMs;
 }
 
 export function updateScreenShake(state: GameState, stepMs: number): void {
