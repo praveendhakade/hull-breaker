@@ -1,100 +1,26 @@
-import {
-  BOSS_PHASE_ONE_THRESHOLD,
-  BOSS_PHASE_THREE_THRESHOLD,
-  BOSS_PHASE_TWO_THRESHOLD,
-  BOSS_TELEGRAPH_MS,
-} from '../../config/bossConfig';
-import {
-  COIL_WARDEN_DOUBLE_ANGLE_STEP,
-  COIL_WARDEN_DOUBLE_COOLDOWN_MS,
-  COIL_WARDEN_DOUBLE_COUNT,
-  COIL_WARDEN_DOUBLE_INTERVAL_MS,
-  COIL_WARDEN_DOUBLE_SPEED,
-  COIL_WARDEN_DOUBLE_VOLLEYS,
-  COIL_WARDEN_MAX_HP,
-  COIL_WARDEN_MOVE_AMPLITUDE_X,
-  COIL_WARDEN_MOVE_AMPLITUDE_Y,
-  COIL_WARDEN_MOVE_PERIOD_MS,
-  COIL_WARDEN_P3_SPIRAL_COOLDOWN_MS,
-  COIL_WARDEN_P3_SPIRAL_INTERVAL_MS,
-  COIL_WARDEN_P3_SPIRAL_SPEED,
-  COIL_WARDEN_P3_SPIRAL_VOLLEYS,
-  COIL_WARDEN_SPIRAL_ANGLE_STEP,
-  COIL_WARDEN_SPIRAL_COOLDOWN_MS,
-  COIL_WARDEN_SPIRAL_COUNT,
-  COIL_WARDEN_SPIRAL_INTERVAL_MS,
-  COIL_WARDEN_SPIRAL_SPEED,
-  COIL_WARDEN_SPIRAL_VOLLEYS,
-  COIL_WARDEN_SWEEP_ANGLE_STEP,
-  COIL_WARDEN_SWEEP_COOLDOWN_MS,
-  COIL_WARDEN_SWEEP_COUNT,
-  COIL_WARDEN_SWEEP_INTERVAL_MS,
-  COIL_WARDEN_SWEEP_SPEED,
-  COIL_WARDEN_SWEEP_VOLLEYS,
-} from '../../config/coilWardenConfig';
-import type { AttackDefinition, BossDefinition } from './types';
+import { TUNING } from '../../config/tuningConfig';
+import { defineAttack } from './defineAttack';
+import type { BossDefinition } from './types';
 
-const SLOW_SPIRAL: AttackDefinition = {
-  pattern: 'spiral',
-  params: {
-    count: COIL_WARDEN_SPIRAL_COUNT,
-    speed: COIL_WARDEN_SPIRAL_SPEED,
-    angleStep: COIL_WARDEN_SPIRAL_ANGLE_STEP,
-  },
-  volleys: COIL_WARDEN_SPIRAL_VOLLEYS,
-  intervalMs: COIL_WARDEN_SPIRAL_INTERVAL_MS,
-  cooldownMs: COIL_WARDEN_SPIRAL_COOLDOWN_MS,
-};
+const BOSS_TUNING = TUNING.bosses.coilWarden;
 
-const DOUBLE_SPIRAL: AttackDefinition = {
-  pattern: 'doubleSpiral',
-  params: {
-    count: COIL_WARDEN_DOUBLE_COUNT,
-    speed: COIL_WARDEN_DOUBLE_SPEED,
-    angleStep: COIL_WARDEN_DOUBLE_ANGLE_STEP,
-  },
-  volleys: COIL_WARDEN_DOUBLE_VOLLEYS,
-  intervalMs: COIL_WARDEN_DOUBLE_INTERVAL_MS,
-  cooldownMs: COIL_WARDEN_DOUBLE_COOLDOWN_MS,
-};
+const SLOW_SPIRAL = defineAttack('spiral', BOSS_TUNING.spiral);
 
-const FAST_SPIRAL: AttackDefinition = {
-  pattern: 'spiral',
-  params: {
-    count: COIL_WARDEN_SPIRAL_COUNT,
-    speed: COIL_WARDEN_P3_SPIRAL_SPEED,
-    angleStep: COIL_WARDEN_SPIRAL_ANGLE_STEP,
-  },
-  volleys: COIL_WARDEN_P3_SPIRAL_VOLLEYS,
-  intervalMs: COIL_WARDEN_P3_SPIRAL_INTERVAL_MS,
-  cooldownMs: COIL_WARDEN_P3_SPIRAL_COOLDOWN_MS,
-};
+const DOUBLE_SPIRAL = defineAttack('doubleSpiral', BOSS_TUNING.double);
 
-const SWEEP_STREAM: AttackDefinition = {
-  pattern: 'sweepStream',
-  params: {
-    count: COIL_WARDEN_SWEEP_COUNT,
-    speed: COIL_WARDEN_SWEEP_SPEED,
-    angleStep: COIL_WARDEN_SWEEP_ANGLE_STEP,
-  },
-  volleys: COIL_WARDEN_SWEEP_VOLLEYS,
-  intervalMs: COIL_WARDEN_SWEEP_INTERVAL_MS,
-  cooldownMs: COIL_WARDEN_SWEEP_COOLDOWN_MS,
-};
+const FAST_SPIRAL = defineAttack('spiral', BOSS_TUNING.p3Spiral);
+
+const SWEEP_STREAM = defineAttack('sweepStream', BOSS_TUNING.sweep);
 
 export const COIL_WARDEN: BossDefinition = {
   id: 'coil-warden',
   name: 'Coil Warden',
-  maxHp: COIL_WARDEN_MAX_HP,
-  telegraphMs: BOSS_TELEGRAPH_MS,
-  movement: {
-    amplitudeX: COIL_WARDEN_MOVE_AMPLITUDE_X,
-    amplitudeY: COIL_WARDEN_MOVE_AMPLITUDE_Y,
-    periodMs: COIL_WARDEN_MOVE_PERIOD_MS,
-  },
+  maxHp: BOSS_TUNING.hp,
+  telegraphMs: TUNING.boss.telegraphMs,
+  movement: BOSS_TUNING.move,
   phases: [
-    { hpThreshold: BOSS_PHASE_ONE_THRESHOLD, attacks: [SLOW_SPIRAL] },
-    { hpThreshold: BOSS_PHASE_TWO_THRESHOLD, attacks: [DOUBLE_SPIRAL] },
-    { hpThreshold: BOSS_PHASE_THREE_THRESHOLD, attacks: [FAST_SPIRAL, SWEEP_STREAM] },
+    { hpThreshold: TUNING.boss.phaseOneThreshold, attacks: [SLOW_SPIRAL] },
+    { hpThreshold: TUNING.boss.phaseTwoThreshold, attacks: [DOUBLE_SPIRAL] },
+    { hpThreshold: TUNING.boss.phaseThreeThreshold, attacks: [FAST_SPIRAL, SWEEP_STREAM] },
   ],
 };

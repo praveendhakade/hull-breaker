@@ -1,4 +1,4 @@
-import { PLAYER_MAX_HP } from '../config/playerConfig';
+import { TUNING } from '../config/tuningConfig';
 import { BOSS_ROSTER } from './bosses';
 import { GAME_STATUS_LOST, type GameStatus } from './gameStatus';
 import {
@@ -29,7 +29,7 @@ export function createRunFlowState(initialBossIndex: number): RunFlowState {
   return {
     progress: {
       bossIndex: Math.max(0, Math.min(initialBossIndex, lastIndex)),
-      playerHp: PLAYER_MAX_HP,
+      playerHp: TUNING.player.maxHp,
       upgrades: createEmptyUpgrades(),
       runTimeMs: 0,
     },

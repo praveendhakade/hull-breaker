@@ -1,5 +1,4 @@
-import { DRONE_OFFSCREEN_MARGIN, MAX_DRONES } from '../config/droneConfig';
-import { WORLD_HEIGHT, WORLD_WIDTH } from '../config/gameConfig';
+import { TUNING } from '../config/tuningConfig';
 
 export interface DronePool {
   capacity: number;
@@ -15,13 +14,13 @@ export interface DronePool {
 
 export function createDronePool(): DronePool {
   return {
-    capacity: MAX_DRONES,
-    x: new Float32Array(MAX_DRONES),
-    y: new Float32Array(MAX_DRONES),
-    velocityX: new Float32Array(MAX_DRONES),
-    velocityY: new Float32Array(MAX_DRONES),
-    hp: new Uint8Array(MAX_DRONES),
-    active: new Uint8Array(MAX_DRONES),
+    capacity: TUNING.drones.max,
+    x: new Float32Array(TUNING.drones.max),
+    y: new Float32Array(TUNING.drones.max),
+    velocityX: new Float32Array(TUNING.drones.max),
+    velocityY: new Float32Array(TUNING.drones.max),
+    hp: new Uint8Array(TUNING.drones.max),
+    active: new Uint8Array(TUNING.drones.max),
     activeCount: 0,
     nextSlot: 0,
   };
@@ -76,8 +75,10 @@ export function hitDrone(pool: DronePool, slot: number, damage: number): boolean
 
 function isDroneOffscreen(x: number, y: number): boolean {
   'worklet';
-  const outsideX = x < -DRONE_OFFSCREEN_MARGIN || x > WORLD_WIDTH + DRONE_OFFSCREEN_MARGIN;
-  const outsideY = y < -DRONE_OFFSCREEN_MARGIN || y > WORLD_HEIGHT + DRONE_OFFSCREEN_MARGIN;
+  const outsideX =
+    x < -TUNING.drones.offscreenMargin || x > TUNING.world.width + TUNING.drones.offscreenMargin;
+  const outsideY =
+    y < -TUNING.drones.offscreenMargin || y > TUNING.world.height + TUNING.drones.offscreenMargin;
   return outsideX || outsideY;
 }
 

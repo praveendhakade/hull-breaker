@@ -1,10 +1,6 @@
+import { TUNING } from '../config/tuningConfig';
 import { createAudioPlayer, preload, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
-import {
-  SOUND_NAMES,
-  SOUND_THROTTLE_MS,
-  SOUND_VOLUMES,
-  type SoundName,
-} from '../config/audioConfig';
+import { SOUND_NAMES, type SoundName } from '../config/audioConfig';
 import { loadSoundAssets } from './loadSoundAssets';
 
 const players: Partial<Record<SoundName, AudioPlayer>> = {};
@@ -16,7 +12,7 @@ function createSoundPlayer(name: SoundName, source: number): void {
   try {
     void preload(source).catch(() => undefined);
     const player = createAudioPlayer(source);
-    player.volume = SOUND_VOLUMES[name];
+    player.volume = TUNING.audio.volumes[name];
     players[name] = player;
   } catch {
     // A missing or unsupported sound must never break the game.
@@ -62,7 +58,7 @@ export function playSound(name: SoundName): void {
   if (!player) return;
   const now = Date.now();
   const last = lastPlayedAt.get(name) ?? 0;
-  if (now - last < SOUND_THROTTLE_MS[name]) return;
+  if (now - last < TUNING.audio.throttleMs[name]) return;
   lastPlayedAt.set(name, now);
   try {
     player

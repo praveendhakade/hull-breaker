@@ -1,9 +1,4 @@
-import {
-  PLAYER_BULLET_SPAWN_OFFSET,
-  PLAYER_BULLET_SPEED,
-  PLAYER_INVULNERABILITY_MS,
-} from '../config/playerConfig';
-import { TWIN_SHOT_SPACING } from '../config/upgradeConfig';
+import { TUNING } from '../config/tuningConfig';
 import { getFireIntervalMs } from './fireRate';
 import { GAME_STATUS_LOST, GAME_STATUS_RUNNING } from './gameStatus';
 import { setBulletVelocity, spawnBullet } from './pools';
@@ -14,9 +9,9 @@ function spawnPlayerBullet(state: GameState, offsetX: number): void {
   const slot = spawnBullet(
     state.playerBullets,
     state.playerX + offsetX,
-    state.playerY - PLAYER_BULLET_SPAWN_OFFSET,
+    state.playerY - TUNING.player.bulletSpawnOffset,
   );
-  setBulletVelocity(state.playerBullets, slot, 0, -PLAYER_BULLET_SPEED);
+  setBulletVelocity(state.playerBullets, slot, 0, -TUNING.player.bulletSpeed);
 }
 
 function firePlayerVolley(state: GameState): void {
@@ -24,7 +19,7 @@ function firePlayerVolley(state: GameState): void {
   spawnPlayerBullet(state, 0);
   const wings = state.upgrades.twinShot;
   for (let wing = 1; wing <= wings; wing += 1) {
-    const offset = wing * TWIN_SHOT_SPACING;
+    const offset = wing * TUNING.upgrades.twinShotSpacing;
     spawnPlayerBullet(state, -offset);
     spawnPlayerBullet(state, offset);
   }
@@ -45,7 +40,7 @@ export function updatePlayer(state: GameState, stepMs: number): void {
 export function damagePlayer(state: GameState): void {
   'worklet';
   if (state.status !== GAME_STATUS_RUNNING || state.playerInvulnerableMs > 0) return;
-  state.playerInvulnerableMs = PLAYER_INVULNERABILITY_MS;
+  state.playerInvulnerableMs = TUNING.player.invulnerabilityMs;
   state.playerHitVersion += 1;
   if (state.shieldCharges > 0) {
     state.shieldCharges -= 1;

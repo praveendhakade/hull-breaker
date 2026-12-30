@@ -1,6 +1,5 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { DRONE_OFFSCREEN_MARGIN, MAX_DRONES } from '../config/droneConfig';
-import { WORLD_HEIGHT } from '../config/gameConfig';
 import {
   clearDrones,
   createDronePool,
@@ -13,13 +12,13 @@ import {
 describe('drone pool', () => {
   it('caps active drones at the pool size', () => {
     const pool = createDronePool();
-    for (let index = 0; index < MAX_DRONES; index += 1) {
+    for (let index = 0; index < TUNING.drones.max; index += 1) {
       expect(spawnDrone(pool, index * 10, 100, 2)).toBeGreaterThanOrEqual(0);
     }
-    expect(pool.activeCount).toBe(MAX_DRONES);
+    expect(pool.activeCount).toBe(TUNING.drones.max);
 
     expect(spawnDrone(pool, 10, 100, 2)).toBe(-1);
-    expect(pool.activeCount).toBe(MAX_DRONES);
+    expect(pool.activeCount).toBe(TUNING.drones.max);
   });
 
   it('takes two hits for a two-hp drone and deactivates it on the killing hit', () => {
@@ -45,7 +44,7 @@ describe('drone pool', () => {
     expect(pool.y[slot]).toBe(260);
     expect(pool.activeCount).toBe(1);
 
-    updateDrones(pool, (WORLD_HEIGHT + DRONE_OFFSCREEN_MARGIN - 260 + 1) / 60);
+    updateDrones(pool, (TUNING.world.height + TUNING.drones.offscreenMargin - 260 + 1) / 60);
     expect(pool.active[slot]).toBe(0);
     expect(pool.activeCount).toBe(0);
   });
@@ -58,7 +57,7 @@ describe('drone pool', () => {
     clearDrones(pool);
 
     expect(pool.activeCount).toBe(0);
-    for (let index = 0; index < MAX_DRONES; index += 1) {
+    for (let index = 0; index < TUNING.drones.max; index += 1) {
       expect(pool.active[index]).toBe(0);
     }
   });

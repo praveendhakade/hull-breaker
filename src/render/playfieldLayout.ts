@@ -1,4 +1,4 @@
-import { WORLD_HEIGHT, WORLD_WIDTH } from '../config/gameConfig';
+import { TUNING } from '../config/tuningConfig';
 
 export interface PlayfieldLayout {
   containerWidth: number;
@@ -16,9 +16,9 @@ export function computePlayfieldLayout(
 ): PlayfieldLayout {
   const safeWidth = Math.max(1, containerWidth);
   const safeHeight = Math.max(1, containerHeight);
-  const scale = Math.min(safeWidth / WORLD_WIDTH, safeHeight / WORLD_HEIGHT);
-  const viewWidth = WORLD_WIDTH * scale;
-  const viewHeight = WORLD_HEIGHT * scale;
+  const scale = Math.min(safeWidth / TUNING.world.width, safeHeight / TUNING.world.height);
+  const viewWidth = TUNING.world.width * scale;
+  const viewHeight = TUNING.world.height * scale;
   return {
     containerWidth: safeWidth,
     containerHeight: safeHeight,

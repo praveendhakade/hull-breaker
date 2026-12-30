@@ -1,4 +1,4 @@
-import { FIXED_STEP_MS, FPS_WINDOW_MS, MAX_FRAME_GAP_MS } from '../config/gameConfig';
+import { TUNING } from '../config/tuningConfig';
 import { updateBoss } from './boss';
 import { updateBulletPool } from './bullets';
 import { resolveCombat } from './combat';
@@ -17,25 +17,25 @@ function updateEffects(state: GameState, stepMs: number): void {
 
 function stepGame(state: GameState, stepSeconds: number): void {
   'worklet';
-  state.runTimeMs += FIXED_STEP_MS;
+  state.runTimeMs += TUNING.frame.fixedStepMs;
   state.playerCircle.x = state.playerX;
   state.playerCircle.y = state.playerY;
-  updatePlayer(state, FIXED_STEP_MS);
-  updateBoss(state, FIXED_STEP_MS);
+  updatePlayer(state, TUNING.frame.fixedStepMs);
+  updateBoss(state, TUNING.frame.fixedStepMs);
   state.bossCircle.x = state.boss.x;
   state.bossCircle.y = state.boss.y;
   updateBulletPool(state.playerBullets, stepSeconds);
   updateBulletPool(state.enemyBullets, stepSeconds);
   updateDrones(state.drones, stepSeconds);
   resolveCombat(state);
-  updateEffects(state, FIXED_STEP_MS);
+  updateEffects(state, TUNING.frame.fixedStepMs);
 }
 
 function updateFps(state: GameState): void {
   'worklet';
   state.framesForFps += 1;
   state.elapsedForFpsMs += state.observedFrameDeltaMs;
-  if (state.elapsedForFpsMs < FPS_WINDOW_MS) return;
+  if (state.elapsedForFpsMs < TUNING.frame.fpsWindowMs) return;
   state.fps = Math.round((state.framesForFps * 1000) / state.elapsedForFpsMs);
   state.framesForFps = 0;
   state.elapsedForFpsMs = 0;
@@ -49,7 +49,7 @@ export function prepareFrame(
   playerTargetY: number,
 ): void {
   'worklet';
-  state.frameDeltaMs = Math.min(frameDeltaMs, MAX_FRAME_GAP_MS);
+  state.frameDeltaMs = Math.min(frameDeltaMs, TUNING.frame.maxFrameGapMs);
   state.observedFrameDeltaMs = frameDeltaMs;
   if (state.status !== GAME_STATUS_RUNNING) return;
   state.playerX = playerTargetX;
@@ -58,16 +58,16 @@ export function prepareFrame(
 
 export function advanceFixedStep(state: GameState): GameState {
   'worklet';
-  const frameMs = Math.min(state.frameDeltaMs, MAX_FRAME_GAP_MS);
+  const frameMs = Math.min(state.frameDeltaMs, TUNING.frame.maxFrameGapMs);
   state.accumulatorMs += frameMs;
-  const stepSeconds = FIXED_STEP_MS / 1000;
-  while (state.accumulatorMs >= FIXED_STEP_MS) {
-    state.accumulatorMs -= FIXED_STEP_MS;
+  const stepSeconds = TUNING.frame.fixedStepMs / 1000;
+  while (state.accumulatorMs >= TUNING.frame.fixedStepMs) {
+    state.accumulatorMs -= TUNING.frame.fixedStepMs;
     if (state.status === GAME_STATUS_RUNNING) {
       stepGame(state, stepSeconds);
     } else {
       // Keep death particles and shake animating after the fight has ended.
-      updateEffects(state, FIXED_STEP_MS);
+      updateEffects(state, TUNING.frame.fixedStepMs);
     }
   }
   updateFps(state);

@@ -1,11 +1,4 @@
-import {
-  BOSS_DEATH_SHAKE_DURATION_MS,
-  BOSS_DEATH_SHAKE_MAGNITUDE,
-  BOSS_HIT_SHAKE_DURATION_MS,
-  BOSS_HIT_SHAKE_MAGNITUDE,
-  SHAKE_FREQUENCY,
-  SHAKE_Y_FREQUENCY_SCALE,
-} from '../config/juiceConfig';
+import { TUNING } from '../config/tuningConfig';
 import type { GameState } from './state';
 
 // Worklet helpers must appear before callers so UI-runtime closures can resolve them.
@@ -19,12 +12,12 @@ function triggerShake(state: GameState, magnitude: number, durationMs: number): 
 
 export function triggerBossHitShake(state: GameState): void {
   'worklet';
-  triggerShake(state, BOSS_HIT_SHAKE_MAGNITUDE, BOSS_HIT_SHAKE_DURATION_MS);
+  triggerShake(state, TUNING.juice.bossHitShakeMagnitude, TUNING.juice.bossHitShakeDurationMs);
 }
 
 export function triggerBossDeathShake(state: GameState): void {
   'worklet';
-  triggerShake(state, BOSS_DEATH_SHAKE_MAGNITUDE, BOSS_DEATH_SHAKE_DURATION_MS);
+  triggerShake(state, TUNING.juice.bossDeathShakeMagnitude, TUNING.juice.bossDeathShakeDurationMs);
 }
 
 export function updateScreenShake(state: GameState, stepMs: number): void {
@@ -42,7 +35,8 @@ export function updateScreenShake(state: GameState, stepMs: number): void {
     return;
   }
   const progress = remaining / state.shakeDurationMs;
-  const phase = remaining * SHAKE_FREQUENCY;
+  const phase = remaining * TUNING.juice.shakeFrequency;
   state.shakeX = Math.sin(phase) * state.shakeMagnitude * progress;
-  state.shakeY = Math.cos(phase * SHAKE_Y_FREQUENCY_SCALE) * state.shakeMagnitude * progress;
+  state.shakeY =
+    Math.cos(phase * TUNING.juice.shakeYFrequencyScale) * state.shakeMagnitude * progress;
 }

@@ -1,4 +1,4 @@
-import { MAX_PARTICLES } from '../config/juiceConfig';
+import { TUNING } from '../config/tuningConfig';
 
 const TAU = Math.PI * 2;
 
@@ -26,15 +26,15 @@ export interface ParticlePool {
 
 export function createParticlePool(): ParticlePool {
   return {
-    capacity: MAX_PARTICLES,
-    x: new Float32Array(MAX_PARTICLES),
-    y: new Float32Array(MAX_PARTICLES),
-    velocityX: new Float32Array(MAX_PARTICLES),
-    velocityY: new Float32Array(MAX_PARTICLES),
-    lifeMs: new Float32Array(MAX_PARTICLES),
-    maxLifeMs: new Float32Array(MAX_PARTICLES),
-    size: new Float32Array(MAX_PARTICLES),
-    active: new Uint8Array(MAX_PARTICLES),
+    capacity: TUNING.juice.maxParticles,
+    x: new Float32Array(TUNING.juice.maxParticles),
+    y: new Float32Array(TUNING.juice.maxParticles),
+    velocityX: new Float32Array(TUNING.juice.maxParticles),
+    velocityY: new Float32Array(TUNING.juice.maxParticles),
+    lifeMs: new Float32Array(TUNING.juice.maxParticles),
+    maxLifeMs: new Float32Array(TUNING.juice.maxParticles),
+    size: new Float32Array(TUNING.juice.maxParticles),
+    active: new Uint8Array(TUNING.juice.maxParticles),
     activeCount: 0,
     nextSlot: 0,
   };

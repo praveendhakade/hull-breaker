@@ -1,6 +1,5 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { FIXED_STEP_MS } from '../config/gameConfig';
-import { PLAYER_MAX_HP } from '../config/playerConfig';
 import { BOSS_ROSTER } from './bosses';
 import type { BossDefinition } from './bosses';
 import { GAME_STATUS_RUNNING, GAME_STATUS_WON } from './gameStatus';
@@ -31,7 +30,7 @@ function simulateFight(
   elapsedRunTimeMs: number,
 ): ReturnType<typeof createGameState> {
   const state = createGameState(boss, {
-    playerHp: PLAYER_MAX_HP,
+    playerHp: TUNING.player.maxHp,
     upgrades,
     elapsedRunTimeMs,
   });
@@ -39,8 +38,8 @@ function simulateFight(
   state.playerInvulnerableMs = INVULNERABLE_MS;
   for (let frame = 0; frame < MAX_FRAMES_PER_FIGHT; frame += 1) {
     if (state.status !== GAME_STATUS_RUNNING) break;
-    state.frameDeltaMs = FIXED_STEP_MS;
-    state.observedFrameDeltaMs = FIXED_STEP_MS;
+    state.frameDeltaMs = TUNING.frame.fixedStepMs;
+    state.observedFrameDeltaMs = TUNING.frame.fixedStepMs;
     advanceFixedStep(state);
   }
   return state;

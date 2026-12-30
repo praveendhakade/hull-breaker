@@ -1,6 +1,6 @@
+import { TUNING } from '../config/tuningConfig';
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reanimated';
-import { PLAYER_MAX_HP } from '../config/playerConfig';
 import type { GameState } from '../game/state';
 import { formatRunTime } from '../render/formatRunTime';
 import { COLORS } from '../theme';
@@ -12,14 +12,14 @@ export function HudReadout({ state }: { state: SharedValue<GameState> }) {
   const animatedProps = useAnimatedProps<AnimatedCounterProps>(() => {
     const value = state.value;
     const shield = value.shieldCharges > 0 ? `  SH ${value.shieldCharges}` : '';
-    const text = `HP ${value.playerHp}/${PLAYER_MAX_HP}${shield}  TIME ${formatRunTime(value.runTimeMs)}`;
+    const text = `HP ${value.playerHp}/${TUNING.player.maxHp}${shield}  TIME ${formatRunTime(value.runTimeMs)}`;
     return { text, defaultValue: text };
   });
 
   return (
     <AnimatedTextInput
       animatedProps={animatedProps}
-      defaultValue={`HP ${PLAYER_MAX_HP}/${PLAYER_MAX_HP}  TIME 0:00`}
+      defaultValue={`HP ${TUNING.player.maxHp}/${TUNING.player.maxHp}  TIME 0:00`}
       editable={false}
       underlineColorAndroid="transparent"
       style={styles.readout}

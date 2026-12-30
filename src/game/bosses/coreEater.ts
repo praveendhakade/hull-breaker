@@ -1,20 +1,4 @@
-import {
-  BOSS_PHASE_ONE_THRESHOLD,
-  BOSS_PHASE_THREE_THRESHOLD,
-  BOSS_PHASE_TWO_THRESHOLD,
-  BOSS_TELEGRAPH_MS,
-} from '../../config/bossConfig';
-import {
-  CORE_EATER_MAX_HP,
-  CORE_EATER_MOVE_AMPLITUDE_X,
-  CORE_EATER_MOVE_AMPLITUDE_Y,
-  CORE_EATER_MOVE_PERIOD_MS,
-  CORE_EATER_RAGE_COOLDOWN_MULTIPLIER,
-  CORE_EATER_RAGE_DURATION_MS,
-  CORE_EATER_RAGE_MOVEMENT_MULTIPLIER,
-  CORE_EATER_RAGE_PHASE_INDEX,
-  CORE_EATER_RAGE_TELEGRAPH_MULTIPLIER,
-} from '../../config/coreEaterConfig';
+import { TUNING } from '../../config/tuningConfig';
 import {
   CORE_EATER_PHASE_ONE_ATTACKS,
   CORE_EATER_PHASE_THREE_ATTACKS,
@@ -22,26 +6,18 @@ import {
 } from './coreEaterAttacks';
 import type { BossDefinition } from './types';
 
+const BOSS_TUNING = TUNING.bosses.coreEater;
+
 export const CORE_EATER: BossDefinition = {
   id: 'core-eater',
   name: 'The Core Eater',
-  maxHp: CORE_EATER_MAX_HP,
-  telegraphMs: BOSS_TELEGRAPH_MS,
-  movement: {
-    amplitudeX: CORE_EATER_MOVE_AMPLITUDE_X,
-    amplitudeY: CORE_EATER_MOVE_AMPLITUDE_Y,
-    periodMs: CORE_EATER_MOVE_PERIOD_MS,
-  },
+  maxHp: BOSS_TUNING.hp,
+  telegraphMs: TUNING.boss.telegraphMs,
+  movement: BOSS_TUNING.move,
   phases: [
-    { hpThreshold: BOSS_PHASE_ONE_THRESHOLD, attacks: CORE_EATER_PHASE_ONE_ATTACKS },
-    { hpThreshold: BOSS_PHASE_TWO_THRESHOLD, attacks: CORE_EATER_PHASE_TWO_ATTACKS },
-    { hpThreshold: BOSS_PHASE_THREE_THRESHOLD, attacks: CORE_EATER_PHASE_THREE_ATTACKS },
+    { hpThreshold: TUNING.boss.phaseOneThreshold, attacks: CORE_EATER_PHASE_ONE_ATTACKS },
+    { hpThreshold: TUNING.boss.phaseTwoThreshold, attacks: CORE_EATER_PHASE_TWO_ATTACKS },
+    { hpThreshold: TUNING.boss.phaseThreeThreshold, attacks: CORE_EATER_PHASE_THREE_ATTACKS },
   ],
-  rage: {
-    phaseIndex: CORE_EATER_RAGE_PHASE_INDEX,
-    durationMs: CORE_EATER_RAGE_DURATION_MS,
-    telegraphMultiplier: CORE_EATER_RAGE_TELEGRAPH_MULTIPLIER,
-    cooldownMultiplier: CORE_EATER_RAGE_COOLDOWN_MULTIPLIER,
-    movementMultiplier: CORE_EATER_RAGE_MOVEMENT_MULTIPLIER,
-  },
+  rage: BOSS_TUNING.rage,
 };

@@ -1,5 +1,4 @@
-import { WORLD_WIDTH } from '../config/gameConfig';
-import { BEAM_DURATION_MS, BEAM_WIDTH, MAX_BEAM_COUNT } from '../config/patternConfig';
+import { TUNING } from '../config/tuningConfig';
 
 export interface BeamRuntime {
   count: number;
@@ -12,20 +11,20 @@ export function createBeamRuntime(): BeamRuntime {
   return {
     count: 0,
     warning: 0,
-    x: new Float32Array(MAX_BEAM_COUNT),
-    activeMs: new Float32Array(MAX_BEAM_COUNT),
+    x: new Float32Array(TUNING.patterns.maxBeamCount),
+    activeMs: new Float32Array(TUNING.patterns.maxBeamCount),
   };
 }
 
 // Evenly spaced vertical columns that are armed during the attack telegraph.
 export function armBeamWarnings(beams: BeamRuntime, beamCount: number): void {
   'worklet';
-  const count = Math.max(0, Math.min(beamCount, MAX_BEAM_COUNT));
+  const count = Math.max(0, Math.min(beamCount, TUNING.patterns.maxBeamCount));
   beams.count = count;
   beams.warning = count > 0 ? 1 : 0;
-  for (let index = 0; index < MAX_BEAM_COUNT; index += 1) {
+  for (let index = 0; index < TUNING.patterns.maxBeamCount; index += 1) {
     beams.activeMs[index] = 0;
-    beams.x[index] = count > 0 ? (WORLD_WIDTH * (index + 1)) / (count + 1) : 0;
+    beams.x[index] = count > 0 ? (TUNING.world.width * (index + 1)) / (count + 1) : 0;
   }
 }
 
@@ -38,7 +37,7 @@ export function activateBeams(beams: BeamRuntime): void {
   'worklet';
   beams.warning = 0;
   for (let index = 0; index < beams.count; index += 1) {
-    beams.activeMs[index] = BEAM_DURATION_MS;
+    beams.activeMs[index] = TUNING.patterns.beamDurationMs;
   }
 }
 
@@ -46,7 +45,7 @@ export function clearBeams(beams: BeamRuntime): void {
   'worklet';
   beams.count = 0;
   beams.warning = 0;
-  for (let index = 0; index < MAX_BEAM_COUNT; index += 1) {
+  for (let index = 0; index < TUNING.patterns.maxBeamCount; index += 1) {
     beams.activeMs[index] = 0;
   }
 }
@@ -65,7 +64,7 @@ export function isBeamHittingPlayer(
   playerRadius: number,
 ): boolean {
   'worklet';
-  const hitHalfWidth = BEAM_WIDTH / 2 + playerRadius;
+  const hitHalfWidth = TUNING.patterns.beamWidth / 2 + playerRadius;
   for (let index = 0; index < beams.count; index += 1) {
     if ((beams.activeMs[index] ?? 0) <= 0) continue;
     if (Math.abs(playerX - (beams.x[index] ?? 0)) <= hitHalfWidth) return true;

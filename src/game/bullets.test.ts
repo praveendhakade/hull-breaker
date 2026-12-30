@@ -1,5 +1,5 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { BULLET_OFFSCREEN_MARGIN, WORLD_HEIGHT, WORLD_WIDTH } from '../config/gameConfig';
 import { updateBulletPool } from './bullets';
 import { createBulletPool, setBulletVelocity, spawnBullet } from './pools';
 
@@ -27,8 +27,8 @@ describe('bullet movement', () => {
     setBulletVelocity(pool, top, 0, -100);
     setBulletVelocity(pool, bottom, 0, 100);
 
-    updateBulletPool(pool, (WORLD_WIDTH + BULLET_OFFSCREEN_MARGIN * 2) / 100);
-    updateBulletPool(pool, (WORLD_HEIGHT + BULLET_OFFSCREEN_MARGIN * 2) / 100);
+    updateBulletPool(pool, (TUNING.world.width + TUNING.world.bulletOffscreenMargin * 2) / 100);
+    updateBulletPool(pool, (TUNING.world.height + TUNING.world.bulletOffscreenMargin * 2) / 100);
 
     expect(pool.activeCount).toBe(0);
   });

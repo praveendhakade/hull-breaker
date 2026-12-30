@@ -1,5 +1,4 @@
-import { PLAYER_MAX_HP } from '../config/playerConfig';
-import { HEAL_AMOUNT, UPGRADE_OFFER_COUNT } from '../config/upgradeConfig';
+import { TUNING } from '../config/tuningConfig';
 
 export type UpgradeId = 'rapidFire' | 'twinShot' | 'shield' | 'heal';
 
@@ -59,17 +58,17 @@ export function getUpgradeChoices(
 ): UpgradeId[] {
   const fresh = UPGRADE_IDS.filter((id) => id !== 'heal' && getUpgradeLevel(upgrades, id) === 0);
   const pool = shuffleIds([...fresh, 'heal'], rng);
-  if (pool.length < UPGRADE_OFFER_COUNT) {
+  if (pool.length < TUNING.upgrades.offerCount) {
     const owned = shuffleIds(
       UPGRADE_IDS.filter((id) => id !== 'heal' && getUpgradeLevel(upgrades, id) > 0),
       rng,
     );
     for (const id of owned) {
-      if (pool.length >= UPGRADE_OFFER_COUNT) break;
+      if (pool.length >= TUNING.upgrades.offerCount) break;
       pool.push(id);
     }
   }
-  return pool.slice(0, UPGRADE_OFFER_COUNT);
+  return pool.slice(0, TUNING.upgrades.offerCount);
 }
 
 export function applyUpgrade(
@@ -78,7 +77,10 @@ export function applyUpgrade(
   id: UpgradeId,
 ): UpgradeResult {
   if (id === 'heal') {
-    return { upgrades, playerHp: Math.min(PLAYER_MAX_HP, playerHp + HEAL_AMOUNT) };
+    return {
+      upgrades,
+      playerHp: Math.min(TUNING.player.maxHp, playerHp + TUNING.upgrades.healAmount),
+    };
   }
   return { upgrades: { ...upgrades, [id]: upgrades[id] + 1 }, playerHp };
 }

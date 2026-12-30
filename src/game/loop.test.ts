@@ -1,7 +1,5 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { BOSS_TELEGRAPH_MS } from '../config/bossConfig';
-import { BOSS_DEATH_SHAKE_DURATION_MS } from '../config/juiceConfig';
-import { FIXED_STEP_MS, MAX_FRAME_GAP_MS } from '../config/gameConfig';
 import { damageBoss } from './boss';
 import type { BossDefinition } from './bosses';
 import { GAME_STATUS_LOST, GAME_STATUS_RUNNING, GAME_STATUS_WON } from './gameStatus';
@@ -13,7 +11,7 @@ const PASSIVE_BOSS: BossDefinition = {
   id: 'passive',
   name: 'Passive',
   maxHp: 1,
-  telegraphMs: BOSS_TELEGRAPH_MS,
+  telegraphMs: TUNING.boss.telegraphMs,
   movement: { amplitudeX: 0, amplitudeY: 0, periodMs: 1000 },
   phases: [{ hpThreshold: 1, attacks: [] }],
 };
@@ -22,15 +20,15 @@ const ENDURANCE_BOSS: BossDefinition = {
   id: 'endurance',
   name: 'Endurance',
   maxHp: 10000,
-  telegraphMs: BOSS_TELEGRAPH_MS,
+  telegraphMs: TUNING.boss.telegraphMs,
   movement: { amplitudeX: 0, amplitudeY: 0, periodMs: 1000 },
   phases: [{ hpThreshold: 1, attacks: [] }],
 };
 
 function runFrames(state: ReturnType<typeof createGameState>, frames: number): void {
   for (let index = 0; index < frames; index += 1) {
-    state.frameDeltaMs = FIXED_STEP_MS;
-    state.observedFrameDeltaMs = FIXED_STEP_MS;
+    state.frameDeltaMs = TUNING.frame.fixedStepMs;
+    state.observedFrameDeltaMs = TUNING.frame.fixedStepMs;
     advanceFixedStep(state);
   }
 }
@@ -40,7 +38,7 @@ describe('game loop', () => {
     const state = createGameState(PASSIVE_BOSS);
 
     prepareFrame(state, 500, 50, 200);
-    expect(state.frameDeltaMs).toBe(MAX_FRAME_GAP_MS);
+    expect(state.frameDeltaMs).toBe(TUNING.frame.maxFrameGapMs);
     expect(state.observedFrameDeltaMs).toBe(500);
     expect(state.playerX).toBe(50);
     expect(state.playerY).toBe(200);
@@ -89,7 +87,7 @@ describe('game loop', () => {
     runFrames(state, 10);
 
     expect(state.runTimeMs).toBe(frozenTime);
-    expect(state.shakeRemainingMs).toBeLessThan(BOSS_DEATH_SHAKE_DURATION_MS);
+    expect(state.shakeRemainingMs).toBeLessThan(TUNING.juice.bossDeathShakeDurationMs);
     expect(state.particles.activeCount).toBe(spawnedParticles);
 
     runFrames(state, 60);

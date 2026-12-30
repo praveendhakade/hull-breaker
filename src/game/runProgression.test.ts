@@ -1,5 +1,5 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { PLAYER_MAX_HP } from '../config/playerConfig';
 import { BOSS_ROSTER } from './bosses';
 import { GAME_STATUS_LOST, GAME_STATUS_WON } from './gameStatus';
 import { createRunFlowState, resolveFightEnd, resolveUpgradeChoice } from './runProgression';
@@ -9,7 +9,7 @@ describe('run progression', () => {
     const start = createRunFlowState(2);
 
     expect(start.progress.bossIndex).toBe(2);
-    expect(start.progress.playerHp).toBe(PLAYER_MAX_HP);
+    expect(start.progress.playerHp).toBe(TUNING.player.maxHp);
     expect(start.progress.runTimeMs).toBe(0);
     expect(start.phase).toBe('fight');
     expect(start.offer).toEqual([]);

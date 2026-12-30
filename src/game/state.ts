@@ -1,3 +1,4 @@
+import { TUNING } from '../config/tuningConfig';
 import { armBeamWarnings, createBeamRuntime, type BeamRuntime } from './bossBeams';
 import { createBossRuntime, type BossRuntime } from './bossRuntime';
 import type { BossDefinition } from './bosses';
@@ -7,13 +8,6 @@ import { getFireIntervalMs } from './fireRate';
 import { GAME_STATUS_RUNNING, type GameStatus } from './gameStatus';
 import { createParticlePool, type ParticlePool } from './particles';
 import { createBulletPool, MAX_ENEMY_BULLETS, MAX_PLAYER_BULLETS } from './pools';
-import { BOSS_RADIUS } from '../config/bossConfig';
-import {
-  PLAYER_HIT_RADIUS,
-  PLAYER_MAX_HP,
-  PLAYER_START_X,
-  PLAYER_START_Y,
-} from '../config/playerConfig';
 import { createEmptyUpgrades, type PlayerUpgrades } from './upgrades';
 
 export interface FightOptions {
@@ -60,37 +54,46 @@ export interface GameState {
   statsVersion: number;
 }
 
+function createInitialBeams(bossDefinition: BossDefinition): BeamRuntime {
+  const beams = createBeamRuntime();
+  const firstAttack = bossDefinition.phases[0]?.attacks[0];
+  if (firstAttack?.pattern === 'beamVolley') {
+    armBeamWarnings(beams, firstAttack.params.count);
+  }
+  return beams;
+}
+
 export function createGameState(
   bossDefinition: BossDefinition,
   options: FightOptions = {},
 ): GameState {
   const upgrades = options.upgrades ?? createEmptyUpgrades();
   const boss = createBossRuntime(bossDefinition);
-  const beams = createBeamRuntime();
-  const firstAttack = bossDefinition.phases[0]?.attacks[0];
-  if (firstAttack?.pattern === 'beamVolley') {
-    armBeamWarnings(beams, firstAttack.params.count);
-  }
+  const beams = createInitialBeams(bossDefinition);
   return {
     status: GAME_STATUS_RUNNING,
     resultVersion: 0,
     runTimeMs: options.elapsedRunTimeMs ?? 0,
-    playerX: PLAYER_START_X,
-    playerY: PLAYER_START_Y,
-    playerHp: options.playerHp ?? PLAYER_MAX_HP,
+    playerX: TUNING.player.startX,
+    playerY: TUNING.player.startY,
+    playerHp: options.playerHp ?? TUNING.player.maxHp,
     playerInvulnerableMs: 0,
     playerHitVersion: 0,
     playerShotVersion: 0,
     bossHitVersion: 0,
     bossDefeatedVersion: 0,
     playerFireTimerMs: getFireIntervalMs(upgrades.rapidFire),
-    playerCircle: { x: PLAYER_START_X, y: PLAYER_START_Y, radius: PLAYER_HIT_RADIUS },
+    playerCircle: {
+      x: TUNING.player.startX,
+      y: TUNING.player.startY,
+      radius: TUNING.player.hitRadius,
+    },
     upgrades,
     shieldCharges: upgrades.shield,
     bossDefinition,
     boss,
     beams,
-    bossCircle: { x: boss.x, y: boss.y, radius: BOSS_RADIUS },
+    bossCircle: { x: boss.x, y: boss.y, radius: TUNING.boss.radius },
     playerBullets: createBulletPool(MAX_PLAYER_BULLETS),
     enemyBullets: createBulletPool(MAX_ENEMY_BULLETS),
     drones: createDronePool(),

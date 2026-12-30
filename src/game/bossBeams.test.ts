@@ -1,6 +1,5 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { WORLD_WIDTH } from '../config/gameConfig';
-import { BEAM_DURATION_MS, BEAM_WIDTH, MAX_BEAM_COUNT } from '../config/patternConfig';
 import {
   activateBeams,
   armBeamWarnings,
@@ -17,16 +16,16 @@ describe('boss beams', () => {
 
     expect(beams.count).toBe(3);
     expect(beams.warning).toBe(1);
-    expect(beams.x[0]).toBeCloseTo(WORLD_WIDTH / 4);
-    expect(beams.x[1]).toBeCloseTo(WORLD_WIDTH / 2);
-    expect(beams.x[2]).toBeCloseTo((WORLD_WIDTH * 3) / 4);
+    expect(beams.x[0]).toBeCloseTo(TUNING.world.width / 4);
+    expect(beams.x[1]).toBeCloseTo(TUNING.world.width / 2);
+    expect(beams.x[2]).toBeCloseTo((TUNING.world.width * 3) / 4);
     expect(beams.activeMs[0]).toBe(0);
   });
 
   it('clamps the column count to the beam pool size', () => {
     const beams = createBeamRuntime();
-    armBeamWarnings(beams, MAX_BEAM_COUNT + 2);
-    expect(beams.count).toBe(MAX_BEAM_COUNT);
+    armBeamWarnings(beams, TUNING.patterns.maxBeamCount + 2);
+    expect(beams.count).toBe(TUNING.patterns.maxBeamCount);
   });
 
   it('activates beams, ticks them down, and clears them', () => {
@@ -35,12 +34,12 @@ describe('boss beams', () => {
     activateBeams(beams);
 
     expect(beams.warning).toBe(0);
-    expect(beams.activeMs[0]).toBe(BEAM_DURATION_MS);
+    expect(beams.activeMs[0]).toBe(TUNING.patterns.beamDurationMs);
 
-    updateBeams(beams, BEAM_DURATION_MS / 2);
-    expect(beams.activeMs[0]).toBeCloseTo(BEAM_DURATION_MS / 2);
+    updateBeams(beams, TUNING.patterns.beamDurationMs / 2);
+    expect(beams.activeMs[0]).toBeCloseTo(TUNING.patterns.beamDurationMs / 2);
 
-    updateBeams(beams, BEAM_DURATION_MS);
+    updateBeams(beams, TUNING.patterns.beamDurationMs);
     expect(beams.activeMs[0]).toBe(0);
 
     clearBeams(beams);
@@ -50,9 +49,9 @@ describe('boss beams', () => {
 
   it('only hits the player while a beam column is active', () => {
     const beams = createBeamRuntime();
-    const centerX = WORLD_WIDTH / 2;
+    const centerX = TUNING.world.width / 2;
     const hitRadius = 4;
-    const edgeX = centerX + BEAM_WIDTH / 2 + hitRadius;
+    const edgeX = centerX + TUNING.patterns.beamWidth / 2 + hitRadius;
     armBeamWarnings(beams, 3);
 
     expect(isBeamHittingPlayer(beams, centerX, hitRadius)).toBe(false);
@@ -60,9 +59,9 @@ describe('boss beams', () => {
     expect(isBeamHittingPlayer(beams, centerX, hitRadius)).toBe(true);
     expect(isBeamHittingPlayer(beams, edgeX, hitRadius)).toBe(true);
     expect(isBeamHittingPlayer(beams, edgeX + 0.1, hitRadius)).toBe(false);
-    expect(isBeamHittingPlayer(beams, WORLD_WIDTH / 2 - 45, hitRadius)).toBe(false);
+    expect(isBeamHittingPlayer(beams, TUNING.world.width / 2 - 45, hitRadius)).toBe(false);
 
-    updateBeams(beams, BEAM_DURATION_MS);
+    updateBeams(beams, TUNING.patterns.beamDurationMs);
     expect(isBeamHittingPlayer(beams, centerX, hitRadius)).toBe(false);
   });
 });

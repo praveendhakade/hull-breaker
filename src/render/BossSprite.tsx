@@ -1,12 +1,6 @@
+import { TUNING } from '../config/tuningConfig';
 import { Circle, Group } from '@shopify/react-native-skia';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
-import {
-  BOSS_RAGE_RING_OPACITY,
-  BOSS_RAGE_RING_RADIUS,
-  BOSS_RAGE_RING_WIDTH,
-  BOSS_TELEGRAPH_RING_RADIUS,
-  BOSS_TELEGRAPH_RING_WIDTH,
-} from '../config/bossConfig';
 import type { GameState } from '../game/state';
 import { COLORS } from '../theme';
 import { CoilWardenArt } from './CoilWardenArt';
@@ -27,7 +21,7 @@ export function BossSprite({ state, bossId }: { state: SharedValue<GameState>; b
     state.value.boss.telegraphing === 1 ? TELEGRAPH_ON_OPACITY : TELEGRAPH_OFF_OPACITY,
   );
   const rageOpacity = useDerivedValue(() =>
-    state.value.boss.rageRemainingMs > 0 ? BOSS_RAGE_RING_OPACITY : 0,
+    state.value.boss.rageRemainingMs > 0 ? TUNING.boss.rageRingOpacity : 0,
   );
 
   return (
@@ -40,19 +34,19 @@ export function BossSprite({ state, bossId }: { state: SharedValue<GameState>; b
       <Circle
         cx={0}
         cy={0}
-        r={BOSS_TELEGRAPH_RING_RADIUS}
+        r={TUNING.boss.radius + TUNING.boss.telegraphRingPadding}
         color={COLORS.bossAccent}
         style="stroke"
-        strokeWidth={BOSS_TELEGRAPH_RING_WIDTH}
+        strokeWidth={TUNING.boss.telegraphRingWidth}
         opacity={telegraphOpacity}
       />
       <Circle
         cx={0}
         cy={0}
-        r={BOSS_RAGE_RING_RADIUS}
+        r={TUNING.boss.radius + TUNING.boss.rageRingPadding}
         color={COLORS.enemyBullet}
         style="stroke"
-        strokeWidth={BOSS_RAGE_RING_WIDTH}
+        strokeWidth={TUNING.boss.rageRingWidth}
         opacity={rageOpacity}
       />
     </Group>

@@ -1,10 +1,4 @@
-import { DRONE_RADIUS } from '../config/droneConfig';
-import { ENEMY_BULLET_RADIUS } from '../config/patternConfig';
-import {
-  PLAYER_BULLET_DAMAGE,
-  PLAYER_BULLET_RADIUS,
-  PLAYER_HIT_RADIUS,
-} from '../config/playerConfig';
+import { TUNING } from '../config/tuningConfig';
 import { isBeamHittingPlayer } from './bossBeams';
 import { damageBoss } from './boss';
 import { circlesOverlap } from './collision';
@@ -17,7 +11,7 @@ import type { GameState } from './state';
 function findDroneHit(state: GameState, x: number, y: number, radius: number): number {
   'worklet';
   const drones = state.drones;
-  const radiusSum = radius + DRONE_RADIUS;
+  const radiusSum = radius + TUNING.drones.radius;
   const maxDistanceSq = radiusSum * radiusSum;
   for (let index = 0; index < drones.capacity; index += 1) {
     if (drones.active[index] !== 1) continue;
@@ -35,15 +29,15 @@ function resolvePlayerBullets(state: GameState): void {
     if (pool.active[index] !== 1) continue;
     const x = pool.x[index] ?? 0;
     const y = pool.y[index] ?? 0;
-    const droneSlot = findDroneHit(state, x, y, PLAYER_BULLET_RADIUS);
+    const droneSlot = findDroneHit(state, x, y, TUNING.player.bulletRadius);
     if (droneSlot >= 0) {
       deactivateBullet(pool, index);
-      hitDrone(state.drones, droneSlot, PLAYER_BULLET_DAMAGE);
+      hitDrone(state.drones, droneSlot, TUNING.player.bulletDamage);
       continue;
     }
-    if (!circlesOverlap(state.bossCircle, x, y, PLAYER_BULLET_RADIUS)) continue;
+    if (!circlesOverlap(state.bossCircle, x, y, TUNING.player.bulletRadius)) continue;
     deactivateBullet(pool, index);
-    damageBoss(state, PLAYER_BULLET_DAMAGE);
+    damageBoss(state, TUNING.player.bulletDamage);
     if (state.status !== GAME_STATUS_RUNNING) return;
   }
 }
@@ -56,7 +50,7 @@ function resolveEnemyBullets(state: GameState): void {
     if (pool.active[index] !== 1) continue;
     const x = pool.x[index] ?? 0;
     const y = pool.y[index] ?? 0;
-    if (!circlesOverlap(state.playerCircle, x, y, ENEMY_BULLET_RADIUS)) continue;
+    if (!circlesOverlap(state.playerCircle, x, y, TUNING.patterns.enemyBulletRadius)) continue;
     deactivateBullet(pool, index);
     damagePlayer(state);
     return;
@@ -71,7 +65,7 @@ function resolveDrones(state: GameState): void {
     if (drones.active[index] !== 1) continue;
     const x = drones.x[index] ?? 0;
     const y = drones.y[index] ?? 0;
-    if (!circlesOverlap(state.playerCircle, x, y, DRONE_RADIUS)) continue;
+    if (!circlesOverlap(state.playerCircle, x, y, TUNING.drones.radius)) continue;
     deactivateDrone(drones, index);
     damagePlayer(state);
     return;
@@ -81,7 +75,7 @@ function resolveDrones(state: GameState): void {
 function resolveBossBeams(state: GameState): void {
   'worklet';
   if (state.playerInvulnerableMs > 0) return;
-  if (!isBeamHittingPlayer(state.beams, state.playerX, PLAYER_HIT_RADIUS)) return;
+  if (!isBeamHittingPlayer(state.beams, state.playerX, TUNING.player.hitRadius)) return;
   damagePlayer(state);
 }
 

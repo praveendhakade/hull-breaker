@@ -1,14 +1,14 @@
-import { BULLET_OFFSCREEN_MARGIN, WORLD_HEIGHT, WORLD_WIDTH } from '../config/gameConfig';
+import { TUNING } from '../config/tuningConfig';
 import { deactivateBullet } from './pools';
 import type { BulletPool } from './pools';
 
 function isOffscreen(x: number, y: number): boolean {
   'worklet';
   return (
-    x < -BULLET_OFFSCREEN_MARGIN ||
-    x > WORLD_WIDTH + BULLET_OFFSCREEN_MARGIN ||
-    y < -BULLET_OFFSCREEN_MARGIN ||
-    y > WORLD_HEIGHT + BULLET_OFFSCREEN_MARGIN
+    x < -TUNING.world.bulletOffscreenMargin ||
+    x > TUNING.world.width + TUNING.world.bulletOffscreenMargin ||
+    y < -TUNING.world.bulletOffscreenMargin ||
+    y > TUNING.world.height + TUNING.world.bulletOffscreenMargin
   );
 }
 

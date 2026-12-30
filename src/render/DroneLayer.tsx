@@ -1,9 +1,9 @@
+import { TUNING } from '../config/tuningConfig';
 import type { SharedValue } from 'react-native-reanimated';
-import { MAX_DRONES } from '../config/droneConfig';
 import type { GameState } from '../game/state';
 import { DroneSprite } from './DroneSprite';
 
-const DRONE_INDICES = Array.from({ length: MAX_DRONES }, (_, index) => index);
+const DRONE_INDICES = Array.from({ length: TUNING.drones.max }, (_, index) => index);
 
 export function DroneLayer({ state }: { state: SharedValue<GameState> }) {
   return (

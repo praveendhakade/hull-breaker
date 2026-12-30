@@ -1,5 +1,5 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { MAX_PARTICLES } from '../config/juiceConfig';
 import {
   createParticlePool,
   spawnParticleBurst,
@@ -19,9 +19,9 @@ describe('particle pool', () => {
   it('creates a fixed pool of 100 inactive slots', () => {
     const pool = createParticlePool();
 
-    expect(pool.capacity).toBe(MAX_PARTICLES);
+    expect(pool.capacity).toBe(TUNING.juice.maxParticles);
     expect(pool.activeCount).toBe(0);
-    expect(pool.active).toHaveLength(MAX_PARTICLES);
+    expect(pool.active).toHaveLength(TUNING.juice.maxParticles);
   });
 
   it('spawns a deterministic burst from the origin point', () => {
@@ -55,9 +55,9 @@ describe('particle pool', () => {
     const pool = createParticlePool();
 
     spawnParticleBurst(pool, 0, 0, { ...TEST_BURST, count: 150 });
-    expect(pool.activeCount).toBe(MAX_PARTICLES);
+    expect(pool.activeCount).toBe(TUNING.juice.maxParticles);
 
     spawnParticleBurst(pool, 0, 0, { ...TEST_BURST, count: 20 });
-    expect(pool.activeCount).toBe(MAX_PARTICLES);
+    expect(pool.activeCount).toBe(TUNING.juice.maxParticles);
   });
 });

@@ -1,6 +1,4 @@
-import { DRONE_DEFAULT_HP, DRONE_SPAWN_OFFSET_Y } from '../config/droneConfig';
-import { WORLD_WIDTH } from '../config/gameConfig';
-import { SWEEP_ARC_DEGREES, WALL_BULLET_MARGIN, WALL_GAP_WIDTH } from '../config/patternConfig';
+import { TUNING } from '../config/tuningConfig';
 import type { PatternParams } from './bosses/types';
 import { setDroneVelocity, spawnDrone, type DronePool } from './drones';
 import { setBulletVelocity, spawnBullet } from './pools';
@@ -17,7 +15,7 @@ interface PatternState {
 const DEGREES_TO_RADIANS = Math.PI / 180;
 const FULL_CIRCLE_RADIANS = Math.PI * 2;
 const DOWN_ANGLE = Math.PI / 2;
-const SWEEP_HALF_ARC_RADIANS = (SWEEP_ARC_DEGREES * DEGREES_TO_RADIANS) / 2;
+const SWEEP_HALF_ARC_RADIANS = (TUNING.patterns.sweepArcDegrees * DEGREES_TO_RADIANS) / 2;
 
 function wrapAngle(angle: number): number {
   'worklet';
@@ -96,10 +94,10 @@ export function fireSweepStream(state: PatternState, params: PatternParams): voi
 export function fireDroneLine(state: PatternState, params: PatternParams): void {
   'worklet';
   if (params.count <= 0) return;
-  const hp = params.hp ?? DRONE_DEFAULT_HP;
+  const hp = params.hp ?? TUNING.drones.defaultHp;
   for (let index = 0; index < params.count; index += 1) {
-    const x = (WORLD_WIDTH * (index + 1)) / (params.count + 1);
-    const slot = spawnDrone(state.drones, x, state.boss.y + DRONE_SPAWN_OFFSET_Y, hp);
+    const x = (TUNING.world.width * (index + 1)) / (params.count + 1);
+    const slot = spawnDrone(state.drones, x, state.boss.y + TUNING.drones.spawnOffsetY, hp);
     if (slot < 0) break;
     setDroneVelocity(state.drones, slot, 0, params.speed);
   }
@@ -109,13 +107,16 @@ export function fireDroneLine(state: PatternState, params: PatternParams): void 
 export function fireWallWithGap(state: PatternState, params: PatternParams): void {
   'worklet';
   if (params.count <= 0) return;
-  const usableWidth = WORLD_WIDTH - WALL_BULLET_MARGIN * 2;
+  const usableWidth = TUNING.world.width - TUNING.patterns.wallBulletMargin * 2;
   const spacing = params.count > 1 ? usableWidth / (params.count - 1) : 0;
-  const gapTravel = WORLD_WIDTH / 2 - WALL_BULLET_MARGIN;
-  const gapCenter = WORLD_WIDTH / 2 + Math.sin(state.boss.patternAngle) * gapTravel;
-  const gapHalf = WALL_GAP_WIDTH / 2;
+  const gapTravel = TUNING.world.width / 2 - TUNING.patterns.wallBulletMargin;
+  const gapCenter = TUNING.world.width / 2 + Math.sin(state.boss.patternAngle) * gapTravel;
+  const gapHalf = TUNING.patterns.wallGapWidth / 2;
   for (let index = 0; index < params.count; index += 1) {
-    const x = params.count > 1 ? WALL_BULLET_MARGIN + index * spacing : WORLD_WIDTH / 2;
+    const x =
+      params.count > 1
+        ? TUNING.patterns.wallBulletMargin + index * spacing
+        : TUNING.world.width / 2;
     if (Math.abs(x - gapCenter) < gapHalf) continue;
     const slot = spawnBullet(state.enemyBullets, x, state.boss.y);
     setBulletVelocity(state.enemyBullets, slot, 0, params.speed);

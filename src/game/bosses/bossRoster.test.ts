@@ -1,19 +1,5 @@
+import { TUNING } from '../../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import {
-  BOSS_PHASE_ONE_THRESHOLD,
-  BOSS_PHASE_THREE_THRESHOLD,
-  BOSS_PHASE_TWO_THRESHOLD,
-  BOSS_TELEGRAPH_MS,
-} from '../../config/bossConfig';
-import {
-  CORE_EATER_RAGE_DURATION_MS,
-  CORE_EATER_RAGE_PHASE_INDEX,
-} from '../../config/coreEaterConfig';
-import { HIVE_MOTHER_MAX_HP } from '../../config/hiveMotherConfig';
-import { MAX_BEAM_COUNT } from '../../config/patternConfig';
-import { PRISM_LANCER_BEAM_COUNT, PRISM_LANCER_MAX_HP } from '../../config/prismLancerConfig';
-import { COIL_WARDEN_MAX_HP } from '../../config/coilWardenConfig';
-import { SCRAPJAW_MAX_HP } from '../../config/scrapjawConfig';
 import {
   BOSS_ROSTER,
   COIL_WARDEN,
@@ -42,13 +28,13 @@ describe('boss roster', () => {
 
   it('gives every boss three hp-driven phases with attack patterns', () => {
     const thresholds = [
-      BOSS_PHASE_ONE_THRESHOLD,
-      BOSS_PHASE_TWO_THRESHOLD,
-      BOSS_PHASE_THREE_THRESHOLD,
+      TUNING.boss.phaseOneThreshold,
+      TUNING.boss.phaseTwoThreshold,
+      TUNING.boss.phaseThreeThreshold,
     ];
     for (const boss of BOSS_ROSTER) {
       expect(boss.maxHp).toBeGreaterThan(0);
-      expect(boss.telegraphMs).toBe(BOSS_TELEGRAPH_MS);
+      expect(boss.telegraphMs).toBe(TUNING.boss.telegraphMs);
       expect(boss.movement.periodMs).toBeGreaterThan(0);
       expect(boss.phases.map((phase) => phase.hpThreshold)).toEqual(thresholds);
       for (const phase of boss.phases) {
@@ -56,10 +42,10 @@ describe('boss roster', () => {
       }
     }
     expect([
-      SCRAPJAW_MAX_HP,
-      COIL_WARDEN_MAX_HP,
-      PRISM_LANCER_MAX_HP,
-      HIVE_MOTHER_MAX_HP,
+      TUNING.bosses.scrapjaw.hp,
+      TUNING.bosses.coilWarden.hp,
+      TUNING.bosses.prismLancer.hp,
+      TUNING.bosses.hiveMother.hp,
       CORE_EATER.maxHp,
     ]).toEqual([120, 150, 135, 150, 190]);
   });
@@ -83,7 +69,7 @@ describe('boss roster', () => {
       ['wallGap'],
       ['beamVolley', 'wallGap'],
     ]);
-    expect(PRISM_LANCER_BEAM_COUNT).toBeLessThanOrEqual(MAX_BEAM_COUNT);
+    expect(TUNING.bosses.prismLancer.beam[0]).toBeLessThanOrEqual(TUNING.patterns.maxBeamCount);
   });
 
   it('declares the Hive Mother drone and ring phases', () => {
@@ -102,8 +88,8 @@ describe('boss roster', () => {
       ['doubleSpiral', 'sweepStream', 'wallGap', 'droneLine'],
       ['beamVolley', 'aimedBurst', 'droneLine'],
     ]);
-    expect(CORE_EATER.rage?.phaseIndex).toBe(CORE_EATER_RAGE_PHASE_INDEX);
-    expect(CORE_EATER.rage?.durationMs).toBe(CORE_EATER_RAGE_DURATION_MS);
+    expect(CORE_EATER.rage?.phaseIndex).toBe(TUNING.bosses.coreEater.rage.phaseIndex);
+    expect(CORE_EATER.rage?.durationMs).toBe(TUNING.bosses.coreEater.rage.durationMs);
     expect(CORE_EATER.rage?.telegraphMultiplier).toBeLessThan(1);
     expect(CORE_EATER.rage?.cooldownMultiplier).toBeLessThan(1);
     expect(CORE_EATER.rage?.movementMultiplier).toBeGreaterThan(1);

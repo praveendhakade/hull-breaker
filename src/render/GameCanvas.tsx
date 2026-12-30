@@ -1,8 +1,7 @@
+import { TUNING } from '../config/tuningConfig';
 import { Canvas, Group } from '@shopify/react-native-skia';
 import { StyleSheet } from 'react-native';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
-import { ENEMY_BULLET_RADIUS } from '../config/patternConfig';
-import { PLAYER_BULLET_RADIUS } from '../config/playerConfig';
 import { MAX_ENEMY_BULLETS, MAX_PLAYER_BULLETS } from '../game/pools';
 import type { GameState } from '../game/state';
 import { COLORS } from '../theme';
@@ -42,14 +41,14 @@ export function GameCanvas({
             state={state}
             poolKey="playerBullets"
             count={MAX_PLAYER_BULLETS}
-            radius={PLAYER_BULLET_RADIUS}
+            radius={TUNING.player.bulletRadius}
             color={COLORS.playerBullet}
           />
           <BulletLayer
             state={state}
             poolKey="enemyBullets"
             count={MAX_ENEMY_BULLETS}
-            radius={ENEMY_BULLET_RADIUS}
+            radius={TUNING.patterns.enemyBulletRadius}
             color={COLORS.enemyBullet}
           />
           <PlayerShip state={state} />

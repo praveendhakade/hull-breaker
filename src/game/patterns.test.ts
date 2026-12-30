@@ -1,5 +1,5 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { SWEEP_ARC_DEGREES } from '../config/patternConfig';
 import { SCRAPJAW } from './bosses';
 import {
   fireAimedBurst,
@@ -75,7 +75,7 @@ describe('pattern emitters', () => {
     const state = createGameState(SCRAPJAW);
     fireSweepStream(state, { count: 3, speed: 90, angleStep: 15 });
 
-    const startAngle = (90 - SWEEP_ARC_DEGREES / 2) * DEGREES_TO_RADIANS;
+    const startAngle = (90 - TUNING.patterns.sweepArcDegrees / 2) * DEGREES_TO_RADIANS;
     expect(state.enemyBullets.activeCount).toBe(3);
     expect(state.boss.patternAngle).toBeCloseTo(Math.PI / 12);
     expect(state.enemyBullets.velocityX[1]).toBeCloseTo(90 * Math.cos(startAngle));

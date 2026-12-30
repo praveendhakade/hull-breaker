@@ -1,4 +1,4 @@
-import { BOSS_X, BOSS_Y } from '../config/bossConfig';
+import { TUNING } from '../config/tuningConfig';
 import type { BossMovement } from './bosses/types';
 import type { BossRuntime } from './bossRuntime';
 
@@ -15,6 +15,6 @@ export function updateBossMovement(
   if (movement.periodMs <= 0) return;
   boss.moveClockMs = (boss.moveClockMs + stepMs) % movement.periodMs;
   const phase = (boss.moveClockMs / movement.periodMs) * FULL_CIRCLE_RADIANS;
-  boss.x = BOSS_X + Math.sin(phase) * movement.amplitudeX;
-  boss.y = BOSS_Y + Math.sin(phase * VERTICAL_CYCLES) * movement.amplitudeY;
+  boss.x = TUNING.boss.x + Math.sin(phase) * movement.amplitudeX;
+  boss.y = TUNING.boss.y + Math.sin(phase * VERTICAL_CYCLES) * movement.amplitudeY;
 }

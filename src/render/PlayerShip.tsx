@@ -1,6 +1,6 @@
+import { TUNING } from '../config/tuningConfig';
 import { Circle, Group } from '@shopify/react-native-skia';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
-import { PLAYER_BLINK_INTERVAL_MS } from '../config/playerConfig';
 import type { GameState } from '../game/state';
 import { COLORS } from '../theme';
 
@@ -15,7 +15,7 @@ const BLINK_MIN_OPACITY = 0.25;
 function getShipOpacity(invulnerableMs: number, runTimeMs: number): number {
   'worklet';
   if (invulnerableMs <= 0) return 1;
-  return Math.floor(runTimeMs / PLAYER_BLINK_INTERVAL_MS) % 2 === 0 ? 1 : BLINK_MIN_OPACITY;
+  return Math.floor(runTimeMs / TUNING.player.blinkIntervalMs) % 2 === 0 ? 1 : BLINK_MIN_OPACITY;
 }
 
 export function PlayerShip({ state }: { state: SharedValue<GameState> }) {

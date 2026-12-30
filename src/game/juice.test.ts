@@ -1,5 +1,5 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { BOSS_DEATH_BURST, BOSS_DEATH_SHAKE_MAGNITUDE } from '../config/juiceConfig';
 import { DEFAULT_BOSS } from './bosses';
 import { damageBoss } from './boss';
 import { GAME_STATUS_RUNNING, GAME_STATUS_WON } from './gameStatus';
@@ -29,8 +29,8 @@ describe('combat juice feedback', () => {
     expect(state.status).toBe(GAME_STATUS_WON);
     expect(state.bossDefeatedVersion).toBe(1);
     expect(state.bossHitVersion).toBe(0);
-    expect(state.particles.activeCount).toBe(BOSS_DEATH_BURST.count);
-    expect(state.shakeMagnitude).toBe(BOSS_DEATH_SHAKE_MAGNITUDE);
+    expect(state.particles.activeCount).toBe(TUNING.juice.deathBurst.count);
+    expect(state.shakeMagnitude).toBe(TUNING.juice.bossDeathShakeMagnitude);
     expect(state.enemyBullets.activeCount).toBe(0);
   });
 

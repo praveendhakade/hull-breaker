@@ -1,16 +1,16 @@
+import { TUNING } from '../config/tuningConfig';
 import { describe, expect, it } from 'vitest';
-import { WORLD_HEIGHT, WORLD_WIDTH } from '../config/gameConfig';
 import { computePlayfieldLayout, mapTouchToWorld } from './playfieldLayout';
 
 describe('playfield layout', () => {
   it('maps the 360 x 640 world at scale 1', () => {
-    const layout = computePlayfieldLayout(WORLD_WIDTH, WORLD_HEIGHT);
+    const layout = computePlayfieldLayout(TUNING.world.width, TUNING.world.height);
 
     expect(layout.scale).toBe(1);
     expect(layout.offsetX).toBe(0);
     expect(layout.offsetY).toBe(0);
-    expect(layout.viewWidth).toBe(WORLD_WIDTH);
-    expect(layout.viewHeight).toBe(WORLD_HEIGHT);
+    expect(layout.viewWidth).toBe(TUNING.world.width);
+    expect(layout.viewHeight).toBe(TUNING.world.height);
   });
 
   it('scales up and centers on a 9:16 screen', () => {
@@ -32,7 +32,7 @@ describe('playfield layout', () => {
 
     const wide = computePlayfieldLayout(1000, 640);
     expect(wide.scale).toBe(1);
-    expect(wide.viewWidth).toBe(WORLD_WIDTH);
+    expect(wide.viewWidth).toBe(TUNING.world.width);
     expect(wide.offsetY).toBe(0);
     expect(wide.offsetX).toBe(320);
   });

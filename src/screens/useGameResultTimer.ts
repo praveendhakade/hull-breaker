@@ -1,3 +1,4 @@
+import { TUNING } from '../config/tuningConfig';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import {
   runOnJS,
@@ -5,7 +6,6 @@ import {
   type FrameCallback,
   type SharedValue,
 } from 'react-native-reanimated';
-import { BOSS_DEATH_EFFECT_MS } from '../config/juiceConfig';
 import { GAME_STATUS_WON, type GameStatus } from '../game/gameStatus';
 import type { GameState } from '../game/state';
 
@@ -43,7 +43,7 @@ export function useGameResultTimer(
       resultTimeoutRef.current = setTimeout(() => {
         resultTimeoutRef.current = null;
         handleRunEnd(status, playerHp, runTimeMs);
-      }, BOSS_DEATH_EFFECT_MS);
+      }, TUNING.juice.deathEffectMs);
     },
     [handleRunEnd],
   );

@@ -1,4 +1,4 @@
-import { BOSS_X, BOSS_Y } from '../config/bossConfig';
+import { TUNING } from '../config/tuningConfig';
 import type { BossDefinition } from './bosses/types';
 
 export interface BossRuntime {
@@ -22,8 +22,8 @@ export interface BossRuntime {
 
 export function createBossRuntime(definition: BossDefinition): BossRuntime {
   return {
-    x: BOSS_X,
-    y: BOSS_Y,
+    x: TUNING.boss.x,
+    y: TUNING.boss.y,
     hp: definition.maxHp,
     maxHp: definition.maxHp,
     phaseIndex: 0,

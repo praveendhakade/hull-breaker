@@ -1,3 +1,4 @@
+import { TUNING } from '../config/tuningConfig';
 import { useEffect, useRef, type RefObject } from 'react';
 import {
   useDerivedValue,
@@ -6,7 +7,6 @@ import {
   type FrameCallback,
   type SharedValue,
 } from 'react-native-reanimated';
-import { PLAYER_START_X, PLAYER_START_Y } from '../config/playerConfig';
 import type { BossDefinition } from '../game/bosses';
 import { advanceFixedStep, prepareFrame } from '../game/loop';
 import { createGameState, type FightOptions, type GameState } from '../game/state';
@@ -30,8 +30,8 @@ export function useGameLoop(
   frameCallbackRef: RefObject<FrameCallback | null>;
 } {
   const state = useSharedValue<GameState>(() => createGameState(bossDefinition, options));
-  const targetPlayerX = useSharedValue(PLAYER_START_X);
-  const targetPlayerY = useSharedValue(PLAYER_START_Y);
+  const targetPlayerX = useSharedValue(TUNING.player.startX);
+  const targetPlayerY = useSharedValue(TUNING.player.startY);
   const displayedFps = useDerivedValue(() => state.value.fps);
   const displayedBulletCount = useDerivedValue(() => countActiveBullets(state.value));
   const pausedShared = useSharedValue(false);

@@ -1,4 +1,4 @@
-import { BOSS_PHASE_FLASH_MS, BOSS_PHASE_PAUSE_MS } from '../config/bossConfig';
+import { TUNING } from '../config/tuningConfig';
 import { updateBossAttackCycle } from './bossAttackCycle';
 import { clearBeams, updateBeams } from './bossBeams';
 import { updateBossMovement } from './bossMovement';
@@ -6,7 +6,6 @@ import { getRageMovementStepMs } from './bossRage';
 import type { BossPhase } from './bosses/types';
 import { clearDrones } from './drones';
 import { GAME_STATUS_RUNNING, GAME_STATUS_WON } from './gameStatus';
-import { BOSS_DEATH_BURST } from '../config/juiceConfig';
 import { spawnParticleBurst } from './particles';
 import { clearActiveBullets } from './pools';
 import { triggerBossDeathShake, triggerBossHitShake } from './screenShake';
@@ -52,8 +51,8 @@ function enterPhase(state: GameState, phaseIndex: number): void {
   boss.volleysRemaining = 0;
   boss.volleyTimerMs = 0;
   boss.patternAngle = 0;
-  boss.pauseRemainingMs = BOSS_PHASE_PAUSE_MS;
-  boss.flashRemainingMs = BOSS_PHASE_FLASH_MS;
+  boss.pauseRemainingMs = TUNING.boss.phasePauseMs;
+  boss.flashRemainingMs = TUNING.boss.phaseFlashMs;
   const rage = state.bossDefinition.rage;
   boss.rageRemainingMs = rage && rage.phaseIndex === phaseIndex ? rage.durationMs : 0;
   clearActiveBullets(state.enemyBullets);
@@ -71,7 +70,7 @@ export function damageBoss(state: GameState, amount: number): void {
     state.resultVersion += 1;
     state.bossDefeatedVersion += 1;
     triggerBossDeathShake(state);
-    spawnParticleBurst(state.particles, boss.x, boss.y, BOSS_DEATH_BURST);
+    spawnParticleBurst(state.particles, boss.x, boss.y, TUNING.juice.deathBurst);
     clearBeams(state.beams);
     clearDrones(state.drones);
     clearActiveBullets(state.enemyBullets);
