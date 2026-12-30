@@ -2,16 +2,24 @@ import { armBeamWarnings, createBeamRuntime, type BeamRuntime } from './bossBeam
 import { createBossRuntime, type BossRuntime } from './bossRuntime';
 import type { BossDefinition } from './bosses';
 import type { Circle } from './collision';
+import { createDronePool, type DronePool } from './drones';
+import { getFireIntervalMs } from './fireRate';
 import { GAME_STATUS_RUNNING, type GameStatus } from './gameStatus';
 import { createBulletPool, MAX_ENEMY_BULLETS, MAX_PLAYER_BULLETS } from './pools';
 import { BOSS_RADIUS } from '../config/bossConfig';
 import {
-  PLAYER_FIRE_INTERVAL_MS,
   PLAYER_HIT_RADIUS,
   PLAYER_MAX_HP,
   PLAYER_START_X,
   PLAYER_START_Y,
 } from '../config/playerConfig';
+import { createEmptyUpgrades, type PlayerUpgrades } from './upgrades';
+
+export interface FightOptions {
+  playerHp?: number;
+  upgrades?: PlayerUpgrades;
+  elapsedRunTimeMs?: number;
+}
 
 export interface GameState {
   status: GameStatus;
@@ -24,12 +32,15 @@ export interface GameState {
   playerHitVersion: number;
   playerFireTimerMs: number;
   playerCircle: Circle;
+  upgrades: PlayerUpgrades;
+  shieldCharges: number;
   bossDefinition: BossDefinition;
   boss: BossRuntime;
   beams: BeamRuntime;
   bossCircle: Circle;
   playerBullets: ReturnType<typeof createBulletPool>;
   enemyBullets: ReturnType<typeof createBulletPool>;
+  drones: DronePool;
   accumulatorMs: number;
   frameDeltaMs: number;
   observedFrameDeltaMs: number;
@@ -39,7 +50,11 @@ export interface GameState {
   statsVersion: number;
 }
 
-export function createGameState(bossDefinition: BossDefinition): GameState {
+export function createGameState(
+  bossDefinition: BossDefinition,
+  options: FightOptions = {},
+): GameState {
+  const upgrades = options.upgrades ?? createEmptyUpgrades();
   const boss = createBossRuntime(bossDefinition);
   const beams = createBeamRuntime();
   const firstAttack = bossDefinition.phases[0]?.attacks[0];
@@ -49,20 +64,23 @@ export function createGameState(bossDefinition: BossDefinition): GameState {
   return {
     status: GAME_STATUS_RUNNING,
     resultVersion: 0,
-    runTimeMs: 0,
+    runTimeMs: options.elapsedRunTimeMs ?? 0,
     playerX: PLAYER_START_X,
     playerY: PLAYER_START_Y,
-    playerHp: PLAYER_MAX_HP,
+    playerHp: options.playerHp ?? PLAYER_MAX_HP,
     playerInvulnerableMs: 0,
     playerHitVersion: 0,
-    playerFireTimerMs: PLAYER_FIRE_INTERVAL_MS,
+    playerFireTimerMs: getFireIntervalMs(upgrades.rapidFire),
     playerCircle: { x: PLAYER_START_X, y: PLAYER_START_Y, radius: PLAYER_HIT_RADIUS },
+    upgrades,
+    shieldCharges: upgrades.shield,
     bossDefinition,
     boss,
     beams,
     bossCircle: { x: boss.x, y: boss.y, radius: BOSS_RADIUS },
     playerBullets: createBulletPool(MAX_PLAYER_BULLETS),
     enemyBullets: createBulletPool(MAX_ENEMY_BULLETS),
+    drones: createDronePool(),
     accumulatorMs: 0,
     frameDeltaMs: 0,
     observedFrameDeltaMs: 0,

@@ -2,6 +2,7 @@ import { FIXED_STEP_MS, FPS_WINDOW_MS, MAX_FRAME_GAP_MS } from '../config/gameCo
 import { updateBoss } from './boss';
 import { updateBulletPool } from './bullets';
 import { resolveCombat } from './combat';
+import { updateDrones } from './drones';
 import { GAME_STATUS_RUNNING } from './gameStatus';
 import { updatePlayer } from './player';
 import type { GameState } from './state';
@@ -17,6 +18,7 @@ function stepGame(state: GameState, stepSeconds: number): void {
   state.bossCircle.y = state.boss.y;
   updateBulletPool(state.playerBullets, stepSeconds);
   updateBulletPool(state.enemyBullets, stepSeconds);
+  updateDrones(state.drones, stepSeconds);
   resolveCombat(state);
 }
 

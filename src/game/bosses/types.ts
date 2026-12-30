@@ -1,10 +1,18 @@
 export type PatternKind =
-  'ring' | 'spiral' | 'doubleSpiral' | 'aimedBurst' | 'sweepStream' | 'wallGap' | 'beamVolley';
+  | 'ring'
+  | 'spiral'
+  | 'doubleSpiral'
+  | 'aimedBurst'
+  | 'sweepStream'
+  | 'wallGap'
+  | 'beamVolley'
+  | 'droneLine';
 
 export interface PatternParams {
   count: number;
   speed: number;
   angleStep: number;
+  hp?: number;
 }
 
 export interface AttackDefinition {
@@ -26,6 +34,14 @@ export interface BossMovement {
   periodMs: number;
 }
 
+export interface BossRage {
+  phaseIndex: number;
+  durationMs: number;
+  telegraphMultiplier: number;
+  cooldownMultiplier: number;
+  movementMultiplier: number;
+}
+
 export interface BossDefinition {
   id: string;
   name: string;
@@ -33,4 +49,5 @@ export interface BossDefinition {
   telegraphMs: number;
   movement: BossMovement;
   phases: readonly BossPhase[];
+  rage?: BossRage;
 }

@@ -1,8 +1,10 @@
 import type { AttackDefinition } from './bosses/types';
 import { activateBeams } from './bossBeams';
+import { getRageCooldownMs, getRageIntervalMs } from './bossRage';
 import {
   fireAimedBurst,
   fireDoubleSpiral,
+  fireDroneLine,
   fireRing,
   fireSpiral,
   fireSweepStream,
@@ -41,6 +43,9 @@ export function emitAttackPattern(state: GameState, attack: AttackDefinition): v
     case 'beamVolley':
       activateBeams(state.beams);
       break;
+    case 'droneLine':
+      fireDroneLine(state, attack.params);
+      break;
   }
 }
 
@@ -50,8 +55,8 @@ export function fireAttackVolley(state: GameState, attack: AttackDefinition): vo
   emitAttackPattern(state, attack);
   boss.volleysRemaining = Math.max(0, attack.volleys - 1);
   if (boss.volleysRemaining > 0) {
-    boss.volleyTimerMs = attack.intervalMs;
+    boss.volleyTimerMs = getRageIntervalMs(state, attack.intervalMs);
   } else {
-    boss.cooldownMs = attack.cooldownMs;
+    boss.cooldownMs = getRageCooldownMs(state, attack.cooldownMs);
   }
 }

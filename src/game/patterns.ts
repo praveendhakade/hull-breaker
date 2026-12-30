@@ -1,6 +1,8 @@
+import { DRONE_DEFAULT_HP, DRONE_SPAWN_OFFSET_Y } from '../config/droneConfig';
 import { WORLD_WIDTH } from '../config/gameConfig';
 import { SWEEP_ARC_DEGREES, WALL_BULLET_MARGIN, WALL_GAP_WIDTH } from '../config/patternConfig';
 import type { PatternParams } from './bosses/types';
+import { setDroneVelocity, spawnDrone, type DronePool } from './drones';
 import { setBulletVelocity, spawnBullet } from './pools';
 import type { BulletPool } from './pools';
 
@@ -9,6 +11,7 @@ interface PatternState {
   playerX: number;
   playerY: number;
   enemyBullets: BulletPool;
+  drones: DronePool;
 }
 
 const DEGREES_TO_RADIANS = Math.PI / 180;
@@ -87,6 +90,19 @@ export function fireSweepStream(state: PatternState, params: PatternParams): voi
     emitFromBoss(state, centerAngle + (index - centerOffset) * angleStep, params.speed);
   }
   state.boss.patternAngle = wrapAngle(state.boss.patternAngle + angleStep);
+}
+
+// Drone line: releases drones into evenly spaced lanes that descend straight down.
+export function fireDroneLine(state: PatternState, params: PatternParams): void {
+  'worklet';
+  if (params.count <= 0) return;
+  const hp = params.hp ?? DRONE_DEFAULT_HP;
+  for (let index = 0; index < params.count; index += 1) {
+    const x = (WORLD_WIDTH * (index + 1)) / (params.count + 1);
+    const slot = spawnDrone(state.drones, x, state.boss.y + DRONE_SPAWN_OFFSET_Y, hp);
+    if (slot < 0) break;
+    setDroneVelocity(state.drones, slot, 0, params.speed);
+  }
 }
 
 // Wall: count columns across the field with a gap that slides using patternAngle.

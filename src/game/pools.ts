@@ -1,5 +1,5 @@
 export const MAX_BULLETS = 300;
-export const MAX_PLAYER_BULLETS = 60;
+export const MAX_PLAYER_BULLETS = 100;
 export const MAX_ENEMY_BULLETS = MAX_BULLETS - MAX_PLAYER_BULLETS;
 export const INACTIVE_POSITION = -100;
 

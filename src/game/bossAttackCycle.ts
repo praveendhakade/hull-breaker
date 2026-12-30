@@ -1,5 +1,6 @@
 import { emitAttackPattern, fireAttackVolley, getCurrentAttack } from './bossAttacks';
 import { armBeamWarnings, clearBeamWarnings } from './bossBeams';
+import { getRageCooldownMs, getRageIntervalMs, getRageTelegraphMs } from './bossRage';
 import type { PatternKind } from './bosses/types';
 import type { GameState } from './state';
 
@@ -23,7 +24,7 @@ export function startTelegraph(state: GameState): void {
   if (resetsPatternAngle(attack.pattern)) boss.patternAngle = 0;
   if (attack.pattern === 'beamVolley') armBeamWarnings(state.beams, attack.params.count);
   boss.telegraphing = 1;
-  boss.telegraphRemainingMs = state.bossDefinition.telegraphMs;
+  boss.telegraphRemainingMs = getRageTelegraphMs(state);
 }
 
 function stepPhasePause(state: GameState, stepMs: number): boolean {
@@ -58,8 +59,8 @@ function stepVolley(state: GameState, stepMs: number): boolean {
   boss.volleysRemaining -= 1;
   if (!attack) return true;
   emitAttackPattern(state, attack);
-  if (boss.volleysRemaining > 0) boss.volleyTimerMs = attack.intervalMs;
-  else boss.cooldownMs = attack.cooldownMs;
+  if (boss.volleysRemaining > 0) boss.volleyTimerMs = getRageIntervalMs(state, attack.intervalMs);
+  else boss.cooldownMs = getRageCooldownMs(state, attack.cooldownMs);
   return true;
 }
 

@@ -16,6 +16,7 @@ export interface BossRuntime {
   volleyTimerMs: number;
   pauseRemainingMs: number;
   flashRemainingMs: number;
+  rageRemainingMs: number;
   moveClockMs: number;
 }
 
@@ -35,6 +36,7 @@ export function createBossRuntime(definition: BossDefinition): BossRuntime {
     volleyTimerMs: 0,
     pauseRemainingMs: 0,
     flashRemainingMs: 0,
+    rageRemainingMs: 0,
     moveClockMs: 0,
   };
 }
