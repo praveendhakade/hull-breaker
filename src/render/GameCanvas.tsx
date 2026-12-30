@@ -10,6 +10,7 @@ import { COLORS } from '../theme';
 import { BossHealthBar } from './BossHealthBar';
 import { BossSprite } from './BossSprite';
 import { BulletLayer } from './BulletLayer';
+import { DroneLayer } from './DroneLayer';
 import { PhaseFlash } from './PhaseFlash';
 import { PlayerShip } from './PlayerShip';
 import { PrismBeams } from './PrismBeams';
@@ -31,6 +32,7 @@ export function GameCanvas({
         <BossHealthBar state={state} />
         <PrismBeams state={state} />
         <BossSprite state={state} bossId={bossId} />
+        <DroneLayer state={state} />
         <BulletLayer
           state={state}
           poolKey="playerBullets"

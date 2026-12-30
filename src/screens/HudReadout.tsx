@@ -11,7 +11,8 @@ const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 export function HudReadout({ state }: { state: SharedValue<GameState> }) {
   const animatedProps = useAnimatedProps<AnimatedCounterProps>(() => {
     const value = state.value;
-    const text = `HP ${value.playerHp}/${PLAYER_MAX_HP}  TIME ${formatRunTime(value.runTimeMs)}`;
+    const shield = value.shieldCharges > 0 ? `  SH ${value.shieldCharges}` : '';
+    const text = `HP ${value.playerHp}/${PLAYER_MAX_HP}${shield}  TIME ${formatRunTime(value.runTimeMs)}`;
     return { text, defaultValue: text };
   });
 
