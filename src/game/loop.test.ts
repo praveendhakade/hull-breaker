@@ -43,6 +43,14 @@ describe('game loop', () => {
     expect(state.runTimeMs).toBeLessThan(1100);
   });
 
+  it('continues accumulated fight time from previous bosses', () => {
+    const state = createGameState(ENDURANCE_BOSS, { elapsedRunTimeMs: 5000 });
+    runFrames(state, 60);
+
+    expect(state.runTimeMs).toBeGreaterThan(5900);
+    expect(state.runTimeMs).toBeLessThan(6100);
+  });
+
   it('detects a win and stops simulating', () => {
     const state = createGameState(PASSIVE_BOSS);
     runFrames(state, 300);

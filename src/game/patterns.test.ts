@@ -4,6 +4,7 @@ import { SCRAPJAW } from './bosses';
 import {
   fireAimedBurst,
   fireDoubleSpiral,
+  fireDroneLine,
   fireRing,
   fireSpiral,
   fireSweepStream,
@@ -79,6 +80,27 @@ describe('pattern emitters', () => {
     expect(state.boss.patternAngle).toBeCloseTo(Math.PI / 12);
     expect(state.enemyBullets.velocityX[1]).toBeCloseTo(90 * Math.cos(startAngle));
     expect(state.enemyBullets.velocityY[1]).toBeCloseTo(90 * Math.sin(startAngle));
+  });
+
+  it('drone line spawns drones in evenly spaced descending lanes', () => {
+    const state = createGameState(SCRAPJAW);
+    state.boss.y = 100;
+    fireDroneLine(state, { count: 3, speed: 70, angleStep: 0, hp: 2 });
+
+    expect(state.drones.activeCount).toBe(3);
+    expect(state.drones.x[0]).toBeCloseTo(90);
+    expect(state.drones.x[1]).toBeCloseTo(180);
+    expect(state.drones.x[2]).toBeCloseTo(270);
+    expect(state.drones.y[0]).toBeCloseTo(100 + 28);
+    expect(state.drones.velocityY[0]).toBe(70);
+    expect(state.drones.hp[0]).toBe(2);
+  });
+
+  it('drone line stops spawning at the twelve-drone pool cap', () => {
+    const state = createGameState(SCRAPJAW);
+    fireDroneLine(state, { count: 15, speed: 70, angleStep: 0, hp: 2 });
+
+    expect(state.drones.activeCount).toBe(12);
   });
 
   it('wall with moving gap skips the gap column', () => {
