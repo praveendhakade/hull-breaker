@@ -6,7 +6,10 @@ import { getRageMovementStepMs } from './bossRage';
 import type { BossPhase } from './bosses/types';
 import { clearDrones } from './drones';
 import { GAME_STATUS_RUNNING, GAME_STATUS_WON } from './gameStatus';
+import { BOSS_DEATH_BURST } from '../config/juiceConfig';
+import { spawnParticleBurst } from './particles';
 import { clearActiveBullets } from './pools';
+import { triggerBossDeathShake, triggerBossHitShake } from './screenShake';
 import type { GameState } from './state';
 
 export function getBossPhaseIndex(hpRatio: number, phases: readonly BossPhase[]): number {
@@ -60,16 +63,22 @@ function enterPhase(state: GameState, phaseIndex: number): void {
 
 export function damageBoss(state: GameState, amount: number): void {
   'worklet';
-  if (state.status !== GAME_STATUS_RUNNING) return;
+  if (state.status !== GAME_STATUS_RUNNING || amount <= 0) return;
   const boss = state.boss;
   boss.hp = Math.max(0, boss.hp - amount);
   if (boss.hp <= 0) {
     state.status = GAME_STATUS_WON;
     state.resultVersion += 1;
+    state.bossDefeatedVersion += 1;
+    triggerBossDeathShake(state);
+    spawnParticleBurst(state.particles, boss.x, boss.y, BOSS_DEATH_BURST);
     clearBeams(state.beams);
     clearDrones(state.drones);
+    clearActiveBullets(state.enemyBullets);
     return;
   }
+  state.bossHitVersion += 1;
+  triggerBossHitShake(state);
   const nextPhase = getBossPhaseIndex(boss.hp / boss.maxHp, state.bossDefinition.phases);
   if (nextPhase === boss.phaseIndex) return;
   enterPhase(state, nextPhase);

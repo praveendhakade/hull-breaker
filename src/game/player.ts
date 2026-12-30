@@ -28,6 +28,7 @@ function firePlayerVolley(state: GameState): void {
     spawnPlayerBullet(state, -offset);
     spawnPlayerBullet(state, offset);
   }
+  state.playerShotVersion += 1;
 }
 
 export function updatePlayer(state: GameState, stepMs: number): void {

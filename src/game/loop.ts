@@ -4,8 +4,16 @@ import { updateBulletPool } from './bullets';
 import { resolveCombat } from './combat';
 import { updateDrones } from './drones';
 import { GAME_STATUS_RUNNING } from './gameStatus';
+import { updateParticles } from './particles';
 import { updatePlayer } from './player';
+import { updateScreenShake } from './screenShake';
 import type { GameState } from './state';
+
+function updateEffects(state: GameState, stepMs: number): void {
+  'worklet';
+  updateScreenShake(state, stepMs);
+  updateParticles(state.particles, stepMs);
+}
 
 function stepGame(state: GameState, stepSeconds: number): void {
   'worklet';
@@ -20,6 +28,7 @@ function stepGame(state: GameState, stepSeconds: number): void {
   updateBulletPool(state.enemyBullets, stepSeconds);
   updateDrones(state.drones, stepSeconds);
   resolveCombat(state);
+  updateEffects(state, FIXED_STEP_MS);
 }
 
 function updateFps(state: GameState): void {
@@ -35,14 +44,17 @@ function updateFps(state: GameState): void {
 
 export function advanceFixedStep(state: GameState): GameState {
   'worklet';
-  if (state.status !== GAME_STATUS_RUNNING) return state;
   const frameMs = Math.min(state.frameDeltaMs, MAX_FRAME_GAP_MS);
   state.accumulatorMs += frameMs;
   const stepSeconds = FIXED_STEP_MS / 1000;
   while (state.accumulatorMs >= FIXED_STEP_MS) {
     state.accumulatorMs -= FIXED_STEP_MS;
-    stepGame(state, stepSeconds);
-    if (state.status !== GAME_STATUS_RUNNING) break;
+    if (state.status === GAME_STATUS_RUNNING) {
+      stepGame(state, stepSeconds);
+    } else {
+      // Keep death particles and shake animating after the fight has ended.
+      updateEffects(state, FIXED_STEP_MS);
+    }
   }
   updateFps(state);
   return state;

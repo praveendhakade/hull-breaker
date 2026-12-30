@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_TELEGRAPH_MS } from '../config/bossConfig';
+import { BOSS_DEATH_SHAKE_DURATION_MS } from '../config/juiceConfig';
 import { FIXED_STEP_MS } from '../config/gameConfig';
+import { damageBoss } from './boss';
 import type { BossDefinition } from './bosses';
 import { GAME_STATUS_LOST, GAME_STATUS_RUNNING, GAME_STATUS_WON } from './gameStatus';
 import { advanceFixedStep } from './loop';
@@ -60,6 +62,23 @@ describe('game loop', () => {
     const frozenTime = state.runTimeMs;
     runFrames(state, 30);
     expect(state.runTimeMs).toBe(frozenTime);
+  });
+
+  it('keeps death effects animating without counting fight time after a win', () => {
+    const state = createGameState(PASSIVE_BOSS);
+    damageBoss(state, PASSIVE_BOSS.maxHp);
+    const frozenTime = state.runTimeMs;
+    const spawnedParticles = state.particles.activeCount;
+
+    runFrames(state, 10);
+
+    expect(state.runTimeMs).toBe(frozenTime);
+    expect(state.shakeRemainingMs).toBeLessThan(BOSS_DEATH_SHAKE_DURATION_MS);
+    expect(state.particles.activeCount).toBe(spawnedParticles);
+
+    runFrames(state, 60);
+    expect(state.shakeRemainingMs).toBe(0);
+    expect(state.particles.activeCount).toBe(0);
   });
 
   it('detects a loss and stops simulating', () => {

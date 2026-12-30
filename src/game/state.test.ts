@@ -28,5 +28,10 @@ describe('game state fight options', () => {
     expect(state.shieldCharges).toBe(0);
     expect(state.upgrades).toEqual({ rapidFire: 0, twinShot: 0, shield: 0 });
     expect(state.drones.activeCount).toBe(0);
+    expect(state.particles.activeCount).toBe(0);
+    expect(state.playerShotVersion).toBe(0);
+    expect(state.bossHitVersion).toBe(0);
+    expect(state.bossDefeatedVersion).toBe(0);
+    expect(state.shakeX).toBe(0);
   });
 });

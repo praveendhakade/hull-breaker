@@ -5,6 +5,7 @@ import type { Circle } from './collision';
 import { createDronePool, type DronePool } from './drones';
 import { getFireIntervalMs } from './fireRate';
 import { GAME_STATUS_RUNNING, type GameStatus } from './gameStatus';
+import { createParticlePool, type ParticlePool } from './particles';
 import { createBulletPool, MAX_ENEMY_BULLETS, MAX_PLAYER_BULLETS } from './pools';
 import { BOSS_RADIUS } from '../config/bossConfig';
 import {
@@ -30,6 +31,9 @@ export interface GameState {
   playerHp: number;
   playerInvulnerableMs: number;
   playerHitVersion: number;
+  playerShotVersion: number;
+  bossHitVersion: number;
+  bossDefeatedVersion: number;
   playerFireTimerMs: number;
   playerCircle: Circle;
   upgrades: PlayerUpgrades;
@@ -41,6 +45,12 @@ export interface GameState {
   playerBullets: ReturnType<typeof createBulletPool>;
   enemyBullets: ReturnType<typeof createBulletPool>;
   drones: DronePool;
+  particles: ParticlePool;
+  shakeRemainingMs: number;
+  shakeDurationMs: number;
+  shakeMagnitude: number;
+  shakeX: number;
+  shakeY: number;
   accumulatorMs: number;
   frameDeltaMs: number;
   observedFrameDeltaMs: number;
@@ -70,6 +80,9 @@ export function createGameState(
     playerHp: options.playerHp ?? PLAYER_MAX_HP,
     playerInvulnerableMs: 0,
     playerHitVersion: 0,
+    playerShotVersion: 0,
+    bossHitVersion: 0,
+    bossDefeatedVersion: 0,
     playerFireTimerMs: getFireIntervalMs(upgrades.rapidFire),
     playerCircle: { x: PLAYER_START_X, y: PLAYER_START_Y, radius: PLAYER_HIT_RADIUS },
     upgrades,
@@ -81,6 +94,12 @@ export function createGameState(
     playerBullets: createBulletPool(MAX_PLAYER_BULLETS),
     enemyBullets: createBulletPool(MAX_ENEMY_BULLETS),
     drones: createDronePool(),
+    particles: createParticlePool(),
+    shakeRemainingMs: 0,
+    shakeDurationMs: 0,
+    shakeMagnitude: 0,
+    shakeX: 0,
+    shakeY: 0,
     accumulatorMs: 0,
     frameDeltaMs: 0,
     observedFrameDeltaMs: 0,
