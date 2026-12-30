@@ -11,14 +11,17 @@ import { PLAYER_START_X, PLAYER_START_Y } from '../config/playerConfig';
 import type { BossDefinition } from '../game/bosses';
 import { advanceFixedStep } from '../game/loop';
 import { GAME_STATUS_RUNNING, type GameStatus } from '../game/gameStatus';
-import { createGameState, type GameState } from '../game/state';
+import { createGameState, type FightOptions, type GameState } from '../game/state';
 import { usePlayerHitHaptic } from './usePlayerHitHaptic';
+
+export type FightEndHandler = (status: GameStatus, playerHp: number, runTimeMs: number) => void;
 
 export function useGameSimulation(
   bossDefinition: BossDefinition,
-  onRunEnd: (status: GameStatus) => void,
+  options: FightOptions,
+  onRunEnd: FightEndHandler,
 ) {
-  const state = useSharedValue<GameState>(() => createGameState(bossDefinition));
+  const state = useSharedValue<GameState>(() => createGameState(bossDefinition, options));
   const targetPlayerX = useSharedValue(PLAYER_START_X);
   const targetPlayerY = useSharedValue(PLAYER_START_Y);
   const displayedFps = useSharedValue(0);
@@ -48,9 +51,9 @@ export function useGameSimulation(
   }, [frameCallback]);
 
   const handleRunEnd = useCallback(
-    (status: GameStatus) => {
+    (status: GameStatus, playerHp: number, runTimeMs: number) => {
       frameCallbackRef.current?.setActive(false);
-      onRunEnd(status);
+      onRunEnd(status, playerHp, runTimeMs);
     },
     [onRunEnd],
   );
@@ -59,7 +62,7 @@ export function useGameSimulation(
     () => state.value.resultVersion,
     (current, previous) => {
       if (previous !== null && current > previous) {
-        runOnJS(handleRunEnd)(state.value.status);
+        runOnJS(handleRunEnd)(state.value.status, state.value.playerHp, state.value.runTimeMs);
       }
     },
   );

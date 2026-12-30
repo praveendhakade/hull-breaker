@@ -3,13 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import type { NativeSyntheticEvent, NativeTouchEvent } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
-import type { GameStatus } from '../game/gameStatus';
 import type { GameState } from '../game/state';
 import { GameCanvas } from '../render/GameCanvas';
 import { COLORS } from '../theme';
 import { HudReadout } from './HudReadout';
 import { PerformanceCounter } from './PerformanceCounter';
-import { ResultBanner } from './ResultBanner';
 
 interface GameScreenProps {
   state: SharedValue<GameState>;
@@ -18,7 +16,6 @@ interface GameScreenProps {
   bulletCount: SharedValue<number>;
   width: number;
   height: number;
-  outcome: GameStatus;
   debugMenu?: ReactNode;
   onPlayerTouch: (event: NativeSyntheticEvent<NativeTouchEvent>) => void;
 }
@@ -30,7 +27,6 @@ export function GameScreen({
   bulletCount,
   width,
   height,
-  outcome,
   debugMenu,
   onPlayerTouch,
 }: GameScreenProps) {
@@ -46,7 +42,6 @@ export function GameScreen({
             <PerformanceCounter fps={fps} bulletCount={bulletCount} />
           </View>
         ) : null}
-        <ResultBanner outcome={outcome} />
       </View>
       {debugMenu}
     </GestureHandlerRootView>
