@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_TELEGRAPH_MS } from '../config/bossConfig';
 import { BOSS_DEATH_SHAKE_DURATION_MS } from '../config/juiceConfig';
-import { FIXED_STEP_MS } from '../config/gameConfig';
+import { FIXED_STEP_MS, MAX_FRAME_GAP_MS } from '../config/gameConfig';
 import { damageBoss } from './boss';
 import type { BossDefinition } from './bosses';
 import { GAME_STATUS_LOST, GAME_STATUS_RUNNING, GAME_STATUS_WON } from './gameStatus';
-import { advanceFixedStep } from './loop';
+import { advanceFixedStep, prepareFrame } from './loop';
 import { spawnBullet } from './pools';
 import { createGameState } from './state';
 
@@ -36,6 +36,22 @@ function runFrames(state: ReturnType<typeof createGameState>, frames: number): v
 }
 
 describe('game loop', () => {
+  it('clamps frame delta and only applies touch targets while running', () => {
+    const state = createGameState(PASSIVE_BOSS);
+
+    prepareFrame(state, 500, 50, 200);
+    expect(state.frameDeltaMs).toBe(MAX_FRAME_GAP_MS);
+    expect(state.observedFrameDeltaMs).toBe(500);
+    expect(state.playerX).toBe(50);
+    expect(state.playerY).toBe(200);
+
+    state.status = GAME_STATUS_LOST;
+    prepareFrame(state, 16, 90, 300);
+    expect(state.frameDeltaMs).toBe(16);
+    expect(state.playerX).toBe(50);
+    expect(state.playerY).toBe(200);
+  });
+
   it('counts active fight time', () => {
     const state = createGameState(ENDURANCE_BOSS);
     runFrames(state, 60);

@@ -9,14 +9,14 @@ import {
   type UpgradeId,
 } from './upgrades';
 
-interface RunProgress {
+export interface RunProgress {
   bossIndex: number;
   playerHp: number;
   upgrades: PlayerUpgrades;
   runTimeMs: number;
 }
 
-type RunPhase = 'fight' | 'upgrade' | 'complete' | 'defeat';
+export type RunPhase = 'fight' | 'upgrade' | 'complete' | 'defeat';
 
 export interface RunFlowState {
   progress: RunProgress;

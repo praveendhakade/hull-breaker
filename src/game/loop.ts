@@ -42,6 +42,20 @@ function updateFps(state: GameState): void {
   state.statsVersion += 1;
 }
 
+export function prepareFrame(
+  state: GameState,
+  frameDeltaMs: number,
+  playerTargetX: number,
+  playerTargetY: number,
+): void {
+  'worklet';
+  state.frameDeltaMs = Math.min(frameDeltaMs, MAX_FRAME_GAP_MS);
+  state.observedFrameDeltaMs = frameDeltaMs;
+  if (state.status !== GAME_STATUS_RUNNING) return;
+  state.playerX = playerTargetX;
+  state.playerY = playerTargetY;
+}
+
 export function advanceFixedStep(state: GameState): GameState {
   'worklet';
   const frameMs = Math.min(state.frameDeltaMs, MAX_FRAME_GAP_MS);
