@@ -1,0 +1,1 @@
+export const ANDROID_BOTTOM_SAFE_INSET = 16;

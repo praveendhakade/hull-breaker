@@ -11,7 +11,7 @@ describe('share text', () => {
 
   it('shares the reached boss for a lost run', () => {
     expect(buildShareText(false, '0:42', 3)).toBe(
-      `I reached boss 3 in Hullbreaker in 0:42! Can you beat me? ${PLAY_STORE_URL}`,
+      `I reached boss 3 in Hullbreaker at 0:42! Can you beat me? ${PLAY_STORE_URL}`,
     );
   });
 });

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { playSound } from '../audio/soundManager';
 import {
   UPGRADE_CATALOG,
   getUpgradeLevel,
@@ -25,7 +26,7 @@ export function UpgradeScreen({
 }: UpgradeScreenProps) {
   return (
     <View style={styles.root}>
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.kicker}>BOSS CLEARED</Text>
         <Text style={styles.title}>CHOOSE UPGRADE</Text>
         <Text style={styles.subtitle}>Next: {nextBossName}</Text>
@@ -37,7 +38,10 @@ export function UpgradeScreen({
               <Pressable
                 key={id}
                 accessibilityRole="button"
-                onPress={() => onChoose(id)}
+                onPress={() => {
+                  playSound('uiTap');
+                  onChoose(id);
+                }}
                 style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
               >
                 <Text style={styles.cardName}>{definition.name}</Text>
@@ -48,7 +52,7 @@ export function UpgradeScreen({
           })}
         </View>
         <Text style={styles.hint}>Tap a card to continue</Text>
-      </View>
+      </ScrollView>
       {debugMenu}
     </View>
   );
@@ -56,11 +60,17 @@ export function UpgradeScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.background },
-  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 22, gap: 14 },
+  content: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    gap: 12,
+  },
   kicker: { color: COLORS.bossAccent, fontSize: 14, fontWeight: '700', letterSpacing: 2 },
   title: { color: COLORS.text, fontSize: 28, fontWeight: '800', letterSpacing: 1 },
-  subtitle: { color: COLORS.text, fontSize: 16, opacity: 0.8, marginBottom: 8 },
-  options: { gap: 14 },
+  subtitle: { color: COLORS.text, fontSize: 16, opacity: 0.8 },
+  options: { gap: 14, marginTop: 4 },
   card: {
     minHeight: 104,
     justifyContent: 'center',
@@ -75,5 +85,5 @@ const styles = StyleSheet.create({
   cardName: { color: COLORS.text, fontSize: 24, fontWeight: '800' },
   cardDescription: { color: COLORS.player, fontSize: 16, marginTop: 6 },
   cardLevel: { color: COLORS.bossAccent, fontSize: 12, fontWeight: '700', marginTop: 6 },
-  hint: { color: COLORS.text, fontSize: 13, opacity: 0.6, textAlign: 'center', marginTop: 6 },
+  hint: { color: COLORS.text, fontSize: 13, opacity: 0.6, textAlign: 'center', marginTop: 2 },
 });
