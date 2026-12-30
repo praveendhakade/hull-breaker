@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react';
-import { Platform, SafeAreaView, StatusBar, StyleSheet } from 'react-native';
-import { ANDROID_BOTTOM_SAFE_INSET } from '../config/layoutConfig';
+import { Platform, StatusBar, StyleSheet, View } from 'react-native';
+import {
+  ANDROID_BOTTOM_SAFE_INSET,
+  IOS_BOTTOM_SAFE_INSET,
+  IOS_TOP_SAFE_INSET,
+} from '../config/layoutConfig';
 import { COLORS } from '../theme';
 
 export function SafeArea({ children }: { children: ReactNode }) {
-  if (Platform.OS === 'ios') {
-    return <SafeAreaView style={styles.root}>{children}</SafeAreaView>;
-  }
-  const paddingTop = StatusBar.currentHeight ?? 0;
-  return (
-    <SafeAreaView style={[styles.root, { paddingTop, paddingBottom: ANDROID_BOTTOM_SAFE_INSET }]}>
-      {children}
-    </SafeAreaView>
-  );
+  const isIOS = Platform.OS === 'ios';
+  const paddingTop = isIOS ? IOS_TOP_SAFE_INSET : (StatusBar.currentHeight ?? 0);
+  const paddingBottom = isIOS ? IOS_BOTTOM_SAFE_INSET : ANDROID_BOTTOM_SAFE_INSET;
+
+  return <View style={[styles.root, { paddingTop, paddingBottom }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
