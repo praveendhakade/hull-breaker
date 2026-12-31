@@ -47,8 +47,9 @@ version name), commit, and run the production build command again.
 no automatic triggers.
 
 1. Create an Expo access token at https://expo.dev/settings/access-tokens.
-2. In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository
-   secret** and add `EXPO_TOKEN` with that token as the value.
+2. In the GitHub repository, open **Settings → Secrets and variables → Actions** and add
+   `EXPO_TOKEN` with that token as the value. Add it as a repository secret, or as a secret in the
+   `production` environment (the job declares `environment: production`).
 3. Make sure the workflow file is on the default branch, then open **Actions → EAS Android Build →
    Run workflow**. Pick the branch in **Use workflow from**, choose the `profile`, `wait`, and
    `run_checks` inputs, and start the run.
