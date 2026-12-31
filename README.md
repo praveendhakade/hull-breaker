@@ -41,6 +41,22 @@ Keep keystores and `credentials.json` private and out of git. Never commit secre
 Play Store upload, increment `expo.android.versionCode` in `app.json` (and `expo.version` for a new
 version name), commit, and run the production build command again.
 
+## CI builds
+
+`.github/workflows/eas-build.yml` starts an EAS Android build manually from GitHub Actions. It has
+no automatic triggers.
+
+1. Create an Expo access token at https://expo.dev/settings/access-tokens.
+2. In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository
+   secret** and add `EXPO_TOKEN` with that token as the value.
+3. Make sure the workflow file is on the default branch, then open **Actions → EAS Android Build →
+   Run workflow**. Pick the branch in **Use workflow from**, choose the `profile`, `wait`, and
+   `run_checks` inputs, and start the run.
+4. Open the run's job summary for the branch, commit, profile, build ID, and build details link. When
+   `wait` is false the job stops after starting the cloud build (`--no-wait`); you can also find the
+   build on your Expo project's **Builds** page or with
+   `npx eas-cli@latest build:list --platform android --limit 5`.
+
 ## Release
 
 1. Create the app in Google Play Console with package `com.alphaprogaming24.hullbreaker` and the app
