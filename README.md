@@ -80,7 +80,7 @@ npx eas-cli@latest submit --platform android --profile production
 
 ## Sound effects
 
-The game looks for optional audio files in `assets/sfx/` using base names `shoot`, `boss-hit`,
+The game looks for audio files in `assets/sfx/` using base names `shoot`, `boss-hit`,
 `player-hit`, `boss-defeated`, `win`, `lose`, and `ui-tap` (`.mp3`, `.wav`, `.ogg`, `.m4a`, or `.aac`).
-For example `assets/sfx/shoot.wav`. Only add original or clearly licensed audio (CC0 or equivalent).
-The game runs silently when files are missing.
+The included `.wav` files are original synthesized effects generated for this project. Only add
+original or clearly licensed audio (CC0 or equivalent). The game runs silently for any missing file.
