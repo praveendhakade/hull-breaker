@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Hullbreaker: Boss Rush",
-    "slug": "hullbreaker-boss-rush",
+    "slug": "hull-breaker",
     "version": "1.0.0",
     "orientation": "portrait",
     "newArchEnabled": true,
@@ -12,7 +12,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0B0F1A"
-      }
+      },
+      "permissions": ["android.permission.MODIFY_AUDIO_SETTINGS"]
     },
     "plugins": [
       "expo-dev-client",
@@ -33,6 +34,12 @@
           "resizeMode": "contain"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ef186c51-5354-4b01-8699-13207862954f"
+      }
+    },
+    "owner": "alphaprogaming"
   }
 }
